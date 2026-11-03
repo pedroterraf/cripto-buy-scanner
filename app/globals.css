@@ -1447,3 +1447,129 @@ button {
     width: auto;
   }
 }
+
+/* Aviso de liquidez */
+
+.liq-alert {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+  border-left: 3px solid var(--wait);
+  background: var(--panel);
+  flex-shrink: 0;
+  padding-top: var(--safe-top);
+}
+
+.liq-alert-info {
+  border-left-color: var(--up);
+}
+
+.liq-alert-warn {
+  border-left-color: var(--inv);
+}
+
+.liq-alert-strong {
+  border-left-color: var(--gold);
+  background: var(--gold-dim);
+}
+
+.liq-alert-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 48px;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.liq-alert-main strong {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.liq-alert-strong .liq-alert-main strong {
+  color: var(--gold);
+}
+
+.liq-alert-warn .liq-alert-main strong {
+  color: var(--inv);
+}
+
+.liq-alert-info .liq-alert-main strong {
+  color: var(--up);
+}
+
+.liq-alert-main span {
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.liq-alert-close {
+  flex-shrink: 0;
+  width: 44px;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tabbar button {
+  position: relative;
+}
+
+.tab-dot {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.liq-notify {
+  margin-top: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.liq-notify:active {
+  transform: scale(0.98);
+}
+
+.liq-notify-on {
+  color: var(--up);
+}
+
+.liq-fomc-empty {
+  color: var(--inv);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liq-notify:active {
+    transform: none;
+  }
+}
+
+.liq-alert + .topbar,
+.liq-alert + .project-view > .topbar,
+.liq-alert + .project-view > .project-bar {
+  padding-top: 10px;
+}

@@ -49,6 +49,21 @@ export const LIQUIDITY_THRESHOLDS = {
   stressSofrIorbBp: 10,
 } as const;
 
+/**
+ * Avisos. El dato de la Fed cambia una vez por semana: el aviso se ata a la
+ * fecha del dato, no al reloj, así cada reporte avisa a lo sumo una vez.
+ */
+export const LIQUIDITY_ALERT = {
+  /** Salto de la liquidez neta en una semana que amerita avisar, en miles de millones. */
+  weeklyNetJumpB: 100,
+  /** Salto del balance de la Fed en una semana que amerita avisar. */
+  weeklyWalclJumpB: 50,
+  /** Regímenes que avisan aunque sea lo primero que ve el navegador. */
+  loudRegimes: ["fuerte", "expandiendo"] as const,
+} as const;
+
+export const ALERT_SEEN_KEY = "liq-alert-seen";
+
 /** H.4.1: la Fed publica los jueves 16:30 ET. */
 export const FED_RELEASE_NOTE = "Próxima actualización de la Fed: jueves 18:30 (ARG)";
 

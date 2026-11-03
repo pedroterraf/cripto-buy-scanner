@@ -5,6 +5,7 @@ import { fetchKlines } from "@/lib/binance";
 import { DESKTOP_MIN_PX, WEEKLY_KLINE_LIMIT } from "@/lib/constants";
 import { drawLiquidityChart, type LiquidityChartHandle } from "@/lib/draw-liquidity-chart";
 import type { LiquidityState } from "@/lib/use-liquidity";
+import type { LiquidityAlertState } from "@/lib/use-liquidity-alert";
 import {
   FED_RELEASE_NOTE,
   FOMC_MEETINGS,
@@ -200,9 +201,10 @@ function useDesktop(): boolean {
 interface LiquidityViewProps {
   /** Lo trae el shell: así cada escaneo de precios refresca también estos datos. */
   liquidity: LiquidityState;
+  alert: LiquidityAlertState;
 }
 
-export function LiquidityView({ liquidity }: LiquidityViewProps) {
+export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
   const { data, loading, error, reload } = liquidity;
   const desktop = useDesktop();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -410,6 +412,29 @@ export function LiquidityView({ liquidity }: LiquidityViewProps) {
             <p className="liq-note">
               {FED_RELEASE_NOTE} · próximo {formatShortDate(nextThursdayIso())}
             </p>
+            {alert.permission === "default" ? (
+              <button className="liq-notify" type="button" onClick={alert.requestPermission}>
+                Avisarme cuando cambie
+              </button>
+            ) : null}
+            {alert.permission === "granted" ? (
+              <p className="liq-note liq-notify-on">
+                Avisos activados. Te salta una notificación cuando cambia el régimen,
+                se enciende el estrés o llega un reporte con un salto grande.
+              </p>
+            ) : null}
+            {alert.permission === "denied" ? (
+              <p className="liq-note">
+                Notificaciones bloqueadas en este navegador. El aviso igual te aparece
+                como barra arriba de todo al abrir la app.
+              </p>
+            ) : null}
+            {upcoming.length ? null : (
+              <p className="liq-note liq-fomc-empty">
+                Se acabó el calendario cargado. La Fed publica el del año siguiente en
+                federalreserve.gov; se actualiza en lib/liquidity-config.ts.
+              </p>
+            )}
             <ul className="liq-fomc">
               {upcoming.map((meeting) => (
                 <li key={meeting.start}>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChartPanel } from "@/components/ChartPanel";
+import { LiquidityAlertBar } from "@/components/LiquidityAlertBar";
 import { LiquidityView } from "@/components/LiquidityView";
 import { MobileSheet } from "@/components/MobileSheet";
 import { ProjectView } from "@/components/ProjectView";
@@ -11,6 +12,7 @@ import { DESKTOP_MIN_PX, SCAN_INTERVAL_MS, WAIT_SORT_KEY } from "@/lib/constants
 import { assignRelativeStars, compareScanRows, evaluateToken } from "@/lib/evaluate";
 import { TOKENS } from "@/lib/tokens";
 import { useLiquidity } from "@/lib/use-liquidity";
+import { useLiquidityAlert } from "@/lib/use-liquidity-alert";
 import type { ScanRow, WaitSort } from "@/lib/types";
 
 function useDesktop(): boolean {
@@ -30,6 +32,7 @@ type AppView = "zonas" | "proyectos" | "guia" | "liquidez";
 export function BuyScanner() {
   const desktop = useDesktop();
   const liquidity = useLiquidity();
+  const liquidityAlert = useLiquidityAlert(liquidity.data);
   const [view, setView] = useState<AppView>("zonas");
   const [dossierTicker, setDossierTicker] = useState<string | null>(null);
   const [dossierFromZonas, setDossierFromZonas] = useState(false);
@@ -160,6 +163,7 @@ export function BuyScanner() {
     setDossierTicker(null);
     setDossierFromZonas(false);
     setView("liquidez");
+    liquidityAlert.dismiss();
     if (!desktop) setSelected(null);
   }
 
@@ -201,6 +205,14 @@ export function BuyScanner() {
 
   return (
     <div className="app">
+      {liquidityAlert.alert && view !== "liquidez" ? (
+        <LiquidityAlertBar
+          alert={liquidityAlert.alert}
+          onOpen={openLiquidity}
+          onDismiss={liquidityAlert.dismiss}
+        />
+      ) : null}
+
       {view === "zonas" ? (
         <header className="topbar">
           <div>
@@ -279,7 +291,7 @@ export function BuyScanner() {
           ) : null}
         </div>
       ) : view === "liquidez" ? (
-        <LiquidityView liquidity={liquidity} />
+        <LiquidityView liquidity={liquidity} alert={liquidityAlert} />
       ) : (
         <ProjectView
           ticker={dossierTicker}
@@ -325,6 +337,7 @@ export function BuyScanner() {
           onClick={() => openLiquidity()}
         >
           Liquidez
+          {liquidityAlert.alert ? <span className="tab-dot" aria-label="hay un aviso" /> : null}
         </button>
       </nav>
     </div>

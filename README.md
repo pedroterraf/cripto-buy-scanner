@@ -44,7 +44,25 @@ Sin la key la app sigue andando: la pestaña Liquidez muestra las tarjetas como 
 
 Todo se normaliza a **miles de millones de USD** antes de calcular. Liquidez neta = `WALCL/1000 − WTREGEN/1000 − RRPONTSYD`, alineada al miércoles de cada semana. Hoy tiene que dar del orden de 5 a 6 billones de USD: positiva y menor que el balance total.
 
-Los umbrales del semáforo y el calendario del FOMC están en `lib/liquidity-config.ts`.
+Los umbrales del semáforo, los del aviso y el calendario del FOMC están en `lib/liquidity-config.ts`.
+
+## Avisos
+
+La Fed publica el balance los jueves. Cuando llega un reporte nuevo, la app avisa sola
+con una barra arriba de todo **en cualquier pestaña** (no hay que entrar a Liquidez) y un
+punto dorado sobre la pestaña. Avisa cuando:
+
+- cambia el régimen del semáforo,
+- se enciende el estrés de mercado,
+- llega un reporte con la liquidez neta moviéndose más de 100 mil M en la semana, o el
+  balance de la Fed más de 50 mil M, aunque el semáforo no se mueva.
+
+El aviso se ata a la fecha del dato, no al reloj: cada reporte avisa a lo sumo una vez y
+recargar la app no lo repite. Lo visto se guarda en `localStorage` (`liq-alert-seen`).
+
+Desde la sección Agenda se pueden activar notificaciones del navegador. Funcionan con la
+app abierta, incluso en otra solapa; no hay push con la app cerrada, para eso haría falta
+un service worker con VAPID y un backend donde guardar las suscripciones.
 
 ## UI check
 
