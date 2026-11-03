@@ -10,6 +10,7 @@
   --gold-dim: #2a2618;
   --wait: #7d8b97;
   --inv: #c45c4a;
+  --up: #5fbf8f;
   --sell: #ec407a;
   --euphoria: #ab47bc;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -436,7 +437,9 @@ button {
 
 .tabbar button {
   min-height: 48px;
-  min-width: 120px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 150px;
   border: 0;
   background: transparent;
   color: var(--mute);
@@ -976,5 +979,471 @@ button {
 
   .project-view {
     animation: none;
+  }
+}
+
+/* ---------- Liquidez ---------- */
+
+.liq-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 12px calc(20px + var(--safe-bottom));
+  width: 100%;
+}
+
+.liq-body {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+
+.liq-body h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.liq-kicker {
+  display: block;
+  color: var(--mute);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.liq-note,
+.liq-hint,
+.liq-source,
+.liq-off-note {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.liq-source {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.liq-off-note {
+  color: var(--inv);
+}
+
+.liq-regime,
+.liq-chart-block,
+.liq-cards-block,
+.liq-agenda {
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  padding: 14px;
+}
+
+/* Semáforo */
+
+.liq-regime {
+  border-left-width: 3px;
+}
+
+.liq-regime-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.liq-regime h2 {
+  margin-top: 4px;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.liq-blurb {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.regime-contrayendo {
+  border-left-color: var(--inv);
+}
+
+.regime-contrayendo h2 {
+  color: var(--inv);
+}
+
+.regime-neutral {
+  border-left-color: var(--wait);
+}
+
+.regime-neutral h2 {
+  color: var(--wait);
+}
+
+.regime-expandiendo {
+  border-left-color: var(--up);
+}
+
+.regime-expandiendo h2 {
+  color: var(--up);
+}
+
+.regime-fuerte {
+  border-left-color: var(--gold);
+  background: var(--gold-dim);
+  box-shadow: inset 0 0 24px #d4b46a1f;
+}
+
+.regime-fuerte h2 {
+  color: var(--gold);
+}
+
+.regime-sin-datos {
+  border-left-color: var(--faint);
+}
+
+.regime-sin-datos h2 {
+  color: var(--mute);
+}
+
+.liq-badge {
+  flex-shrink: 0;
+  border: 1px solid var(--sell);
+  color: var(--sell);
+  padding: 6px 10px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.liq-subhead {
+  margin: 18px 0 0;
+  color: var(--mute);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.liq-rules {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.rule {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 4px 8px;
+  align-items: baseline;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.rule-mark {
+  text-align: center;
+}
+
+.rule-label {
+  color: var(--mute);
+  min-width: 0;
+}
+
+.rule-detail {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.rule-met .rule-mark,
+.rule-met .rule-label {
+  color: var(--gold);
+}
+
+.rule-unmet .rule-mark {
+  color: var(--faint);
+}
+
+.rule-unknown .rule-mark,
+.rule-unknown .rule-detail {
+  color: var(--faint);
+}
+
+/* Gráfico principal */
+
+.liq-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.liq-chart-head > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.liq-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.liq-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mute);
+}
+
+.liq-legend span::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  background: currentColor;
+}
+
+.legend-net {
+  color: var(--gold);
+}
+
+.legend-btc {
+  color: #7ec8e3;
+}
+
+.liq-chart-stage {
+  position: relative;
+  height: 300px;
+  margin-top: 10px;
+  border: 1px solid var(--rule);
+}
+
+/* Tarjetas */
+
+.liq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.liq-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--rule);
+  background: var(--carbon);
+  padding: 12px;
+  min-width: 0;
+}
+
+.liq-card-off {
+  border-style: dashed;
+  border-color: #5a332c;
+}
+
+.liq-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.liq-card h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  min-width: 0;
+}
+
+.liq-date {
+  flex-shrink: 0;
+  color: var(--faint);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.liq-value {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.spark {
+  width: 100%;
+  height: 28px;
+  display: block;
+  overflow: visible;
+}
+
+.spark path {
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.spark-up path {
+  stroke: var(--up);
+}
+
+.spark-down path {
+  stroke: var(--inv);
+}
+
+.spark-flat path {
+  stroke: var(--mute);
+}
+
+.tone-up {
+  color: var(--up);
+}
+
+.tone-down {
+  color: var(--inv);
+}
+
+.tone-flat {
+  color: var(--mute);
+}
+
+.liq-value.tone-flat {
+  color: var(--ink);
+}
+
+.liq-changes {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.liq-changes li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.liq-changes b {
+  flex-shrink: 0;
+  color: var(--mute);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 9px;
+}
+
+.liq-changes span {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.liq-changes small {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+/* Agenda */
+
+.liq-fomc {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.liq-fomc li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 3px 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 11px;
+}
+
+.liq-fomc li:last-child {
+  border-bottom: 0;
+}
+
+.liq-fomc b {
+  grid-column: 1;
+  font-weight: 600;
+}
+
+.liq-fomc span {
+  grid-column: 1 / -1;
+  color: var(--mute);
+  min-width: 0;
+}
+
+.liq-fomc em {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--gold);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.liq-disclaimer {
+  margin: 0;
+  padding: 2px 2px 8px;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .liq-scroll {
+    padding: 16px;
+  }
+
+  .liq-chart-stage {
+    height: 380px;
+  }
+
+  .liq-value {
+    font-size: 21px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .liq-chart-stage {
+    height: 440px;
+  }
+
+  .liq-regime,
+  .liq-chart-block,
+  .liq-cards-block,
+  .liq-agenda {
+    padding: 18px;
+  }
+
+  .liq-chart-head .tf-switch {
+    margin-left: auto;
+    width: auto;
   }
 }

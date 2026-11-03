@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChartPanel } from "@/components/ChartPanel";
+import { LiquidityView } from "@/components/LiquidityView";
 import { MobileSheet } from "@/components/MobileSheet";
 import { ProjectView } from "@/components/ProjectView";
 import { TokenCard } from "@/components/TokenCard";
@@ -9,6 +10,7 @@ import { fetchSpotPrices } from "@/lib/binance";
 import { DESKTOP_MIN_PX, SCAN_INTERVAL_MS, WAIT_SORT_KEY } from "@/lib/constants";
 import { assignRelativeStars, compareScanRows, evaluateToken } from "@/lib/evaluate";
 import { TOKENS } from "@/lib/tokens";
+import { useLiquidity } from "@/lib/use-liquidity";
 import type { ScanRow, WaitSort } from "@/lib/types";
 
 function useDesktop(): boolean {
@@ -23,10 +25,11 @@ function useDesktop(): boolean {
   return desktop;
 }
 
-type AppView = "zonas" | "proyectos" | "guia";
+type AppView = "zonas" | "proyectos" | "guia" | "liquidez";
 
 export function BuyScanner() {
   const desktop = useDesktop();
+  const liquidity = useLiquidity();
   const [view, setView] = useState<AppView>("zonas");
   const [dossierTicker, setDossierTicker] = useState<string | null>(null);
   const [dossierFromZonas, setDossierFromZonas] = useState(false);
@@ -39,11 +42,14 @@ export function BuyScanner() {
   const [waitSort, setWaitSort] = useState<WaitSort>("buy");
   const scanningRef = useRef(false);
 
+  const reloadLiquidity = liquidity.reload;
+
   const scan = useCallback(async () => {
     if (scanningRef.current) return;
     scanningRef.current = true;
     setScanning(true);
     setError(null);
+    void reloadLiquidity();
     try {
       const prices = await fetchSpotPrices();
       const next: ScanRow[] = TOKENS.map((token) => {
@@ -84,7 +90,7 @@ export function BuyScanner() {
       scanningRef.current = false;
       setScanning(false);
     }
-  }, []);
+  }, [reloadLiquidity]);
 
   useEffect(() => {
     void scan();
@@ -106,6 +112,10 @@ export function BuyScanner() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      if (view === "liquidez") {
+        setView("zonas");
+        return;
+      }
       if (view === "guia") {
         setView("proyectos");
         return;
@@ -144,6 +154,13 @@ export function BuyScanner() {
   function chooseWaitSort(next: WaitSort): void {
     setWaitSort(next);
     window.localStorage.setItem(WAIT_SORT_KEY, next);
+  }
+
+  function openLiquidity(): void {
+    setDossierTicker(null);
+    setDossierFromZonas(false);
+    setView("liquidez");
+    if (!desktop) setSelected(null);
   }
 
   function openProjects(): void {
@@ -261,6 +278,8 @@ export function BuyScanner() {
             <ChartPanel row={selected} desktop onClose={() => setSelected(null)} />
           ) : null}
         </div>
+      ) : view === "liquidez" ? (
+        <LiquidityView liquidity={liquidity} />
       ) : (
         <ProjectView
           ticker={dossierTicker}
@@ -295,10 +314,17 @@ export function BuyScanner() {
         </button>
         <button
           type="button"
-          aria-selected={view !== "zonas"}
+          aria-selected={view === "proyectos" || view === "guia"}
           onClick={() => openProjects()}
         >
           Proyectos
+        </button>
+        <button
+          type="button"
+          aria-selected={view === "liquidez"}
+          onClick={() => openLiquidity()}
+        >
+          Liquidez
         </button>
       </nav>
     </div>
