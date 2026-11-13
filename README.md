@@ -2,7 +2,7 @@
 
 App Next.js. Spot Binance USDT contra zonas del semanal 2026–2029. El gráfico trae compras, invalidación, TPs y SMA 50/200 (cruce dorado / de la muerte como confirmación).
 
-Tres pestañas: **Zonas** (escáner), **Proyectos** (fundamentos) y **Liquidez** (dólar y balance de la Fed).
+Cuatro pestañas: **Zonas** (escáner), **Proyectos** (fundamentos), **Liquidez** (dólar y balance de la Fed) y **Crash** (cuándo podría explotar la bolsa).
 
 No es asesoramiento financiero.
 
@@ -16,14 +16,14 @@ npm run dev
 
 ## FRED_API_KEY
 
-La pestaña Liquidez lee series de la Fed desde FRED. La key es gratuita:
+Las pestañas Liquidez y Crash leen series desde FRED. La key es gratuita:
 
 1. Crear cuenta en https://fredaccount.stlouisfed.org/
 2. Entrar a https://fredaccount.stlouisfed.org/apikeys
 3. "Request API Key", describir la app en una línea y confirmar.
 4. Copiar la cadena de 32 caracteres a `FRED_API_KEY` en `.env.local`.
 
-La key se usa **solo en el servidor** (`app/api/liquidez/route.ts`); nunca se manda al navegador. En Vercel se carga en Settings → Environment Variables con el mismo nombre.
+La key se usa **solo en el servidor** (`app/api/liquidez/route.ts`, `app/api/crash/route.ts`); nunca se manda al navegador. En Vercel se carga en Settings → Environment Variables con el mismo nombre.
 
 Sin la key la app sigue andando: la pestaña Liquidez muestra las tarjetas como "sin datos" salvo stablecoins, que no necesita key.
 
@@ -45,6 +45,25 @@ Sin la key la app sigue andando: la pestaña Liquidez muestra las tarjetas como 
 Todo se normaliza a **miles de millones de USD** antes de calcular. Liquidez neta = `WALCL/1000 − WTREGEN/1000 − RRPONTSYD`, alineada al miércoles de cada semana. Hoy tiene que dar del orden de 5 a 6 billones de USD: positiva y menor que el balance total.
 
 Los umbrales del semáforo, los del aviso y el calendario del FOMC están en `lib/liquidity-config.ts`.
+
+## Pestaña Crash
+
+Toma las señales de "Los bonos avisan, las empresas siguen ganando" y las recalcula con cada escaneo (igual que Liquidez: `/api/crash`, FRED cacheado 6 h).
+
+**Predicción principal:** cuando el spread *bono corporativo 10a − Tesoro 2a* (`HQMCB10YR − GS2`) pasa de subir a bajar, el crash llega en promedio **18 meses** después (rango **12–24**). El giro se detecta solo: promedio móvil de 3 meses, techo de los últimos 36 meses, y el fin de la meseta es el último mes a menos de 0,1 pp del techo. La fecha que se muestra es el primer mes de los últimos 4 de la meseta + 18.
+
+| Dato | Fuente |
+| --- | --- |
+| Tasa AAA | FRED `DAAA` (Moody's Aaa diaria) |
+| Deuda / valor en bolsa | FRED `BCNSDODNS / NCBEILQ027S` (Fed Z.1) |
+| Deuda / beneficios | FRED `BCNSDODNS / CP` |
+| Beneficios a/a | FRED `CP` |
+| Spread corp. 10a − Tesoro 2a | FRED `HQMCB10YR − GS2` |
+| S&P 500 | FRED `SP500` (solo los últimos 10 años) |
+| Fed bajando tasas | FRED `DFF` |
+| Bonos de hyperscalers | **carga manual** en `lib/crash-config.ts` (no hay serie pública) |
+
+También se recalculan solos el arranque de la divergencia (tasa ↑ con bolsa ↑: mínimo mensual de la tasa AAA de los últimos 24 meses), la correlación spread → beneficios para adelantos de 0 a 12 trimestres y los valores de cada ratio antes de 2000, 2008 y 2022. Umbrales, rezagos y crashes pasados están en `lib/crash-config.ts`.
 
 ## Avisos
 

@@ -8,6 +8,12 @@
       "port": 3000
     },
     {
+      "name": "cripto-3010",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "dev", "--port", "3010"],
+      "port": 3010
+    },
+    {
       "name": "cripto-prod",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["next", "start", "--port", "3100"],

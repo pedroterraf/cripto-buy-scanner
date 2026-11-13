@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Sparkline } from "@/components/Sparkline";
 import { fetchKlines } from "@/lib/binance";
 import { DESKTOP_MIN_PX, WEEKLY_KLINE_LIMIT } from "@/lib/constants";
 import { drawLiquidityChart, type LiquidityChartHandle } from "@/lib/draw-liquidity-chart";
@@ -96,35 +97,6 @@ function toneOf(value: number | null, inverted: boolean): "up" | "down" | "flat"
 function arrowOf(value: number | null): string {
   if (value == null || value === 0) return "→";
   return value > 0 ? "↑" : "↓";
-}
-
-function Sparkline({ points, inverted }: { points: SeriesPoint[]; inverted: boolean }) {
-  if (points.length < 2) return null;
-  const values = points.map((point) => point.value);
-  const tone = toneOf(values[values.length - 1] - values[0], inverted);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const step = 100 / (points.length - 1);
-  const path = values
-    .map((value, index) => {
-      const x = (index * step).toFixed(2);
-      const y = (26 - ((value - min) / span) * 24).toFixed(2);
-      return (index === 0 ? "M" : "L") + x + " " + y;
-    })
-    .join(" ");
-
-  return (
-    <svg
-      className={`spark spark-${tone}`}
-      viewBox="0 0 100 28"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d={path} fill="none" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
 }
 
 function MetricCard({ metric }: { metric: LiquidityMetric }) {

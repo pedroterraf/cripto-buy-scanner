@@ -138,3 +138,105 @@ export interface LiquidityPayload {
   /** Series que fallaron, por id de FRED. */
   failed: string[];
 }
+
+/** Estado de un indicador de la pestaña Crash. */
+export type CrashStatus = "alerta" | "vigilar" | "margen" | "sin-datos";
+
+export interface CrashIndicator {
+  key: string;
+  label: string;
+  /** Valor ya formateado para mostrar. */
+  value: string;
+  date: string | null;
+  status: CrashStatus;
+  statusLabel: string;
+  /** Qué significa el número hoy, en una o dos frases. */
+  note: string;
+  /** Contexto histórico, p. ej. "Antes de 2000 · 2008 · 2022: 28% · 36% · 24%". */
+  history: string | null;
+  spark: SeriesPoint[];
+  /** true cuando que suba es la mala noticia (para colorear el sparkline). */
+  inverted: boolean;
+  source: string;
+  /** Dato cargado a mano en lib/crash-config.ts. */
+  manual: boolean;
+  error: string | null;
+}
+
+export interface CrashMethod {
+  title: string;
+  /** "jun-2027 → feb-2028" o similar. */
+  range: string;
+  detail: string;
+  /** YYYY-MM-01 o null si el método no puede ubicar la ventana. */
+  start: string | null;
+  end: string | null;
+}
+
+export type CrashPhase = "antes" | "dentro" | "despues" | "sin-datos";
+
+export interface CrashWindow {
+  start: string | null;
+  end: string | null;
+  /** "2T-2027 → 1T-2028". */
+  label: string;
+  /** "jun-2027 → feb-2028", o null sin datos. */
+  range: string | null;
+  monthsToStart: number | null;
+  phase: CrashPhase;
+  /** Lo más temprano según los beneficios, YYYY-MM-01. */
+  earliest: string | null;
+}
+
+export interface CrashPrediction {
+  /** Fecha central (giro del spread + 18 meses), YYYY-MM-01. null si el spread no giró. */
+  date: string | null;
+  /** "jul-2027" o "sin giro todavía". */
+  label: string;
+  rangeStart: string | null;
+  rangeEnd: string | null;
+  /** "ene-2027 → ene-2028". */
+  range: string | null;
+  /** Mes en que el spread pasó de subir a bajar. */
+  turnDate: string | null;
+  monthsTo: number | null;
+  phase: CrashPhase;
+  detail: string;
+  /**
+   * Correlación spread → beneficios recalculada con los datos de hoy:
+   * el adelanto que mejor ajusta y cuánto da en el de la regla (18 meses).
+   */
+  correlation: {
+    bestMonths: number;
+    bestR: number;
+    ruleMonths: number;
+    ruleR: number | null;
+  } | null;
+}
+
+export interface CrashPayload {
+  generatedAt: string;
+  /** Giro del spread corp. 10a − Tesoro 2a + 18 meses (12–24). */
+  prediction: CrashPrediction;
+  window: CrashWindow;
+  methods: CrashMethod[];
+  /** Tasa ↑ y bolsa ↑ a la vez: la divergencia que precedió a 2000 y 2008. */
+  divergence: RegimeRule;
+  accelerators: RegimeRule[];
+  delayers: RegimeRule[];
+  indicators: CrashIndicator[];
+  charts: {
+    /** S&P 500 semanal (últimos 10 años, FRED). */
+    sp500: SeriesPoint[];
+    /** Tasa Aaa semanal. */
+    aaa: SeriesPoint[];
+    /** Beneficios a/a trimestrales, %. */
+    profitsYoy: SeriesPoint[];
+    /** Spread corp 10a − UST 2a con la fecha corrida 18 meses hacia adelante. */
+    spreadLead: SeriesPoint[];
+    /** Desde esta fecha el spread corrido ya es proyección (más allá de hoy). */
+    projectedFrom: string;
+  };
+  /** Series que fallaron, por id de FRED. */
+  failed: string[];
+}

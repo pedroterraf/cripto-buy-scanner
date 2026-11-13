@@ -39,33 +39,46 @@ function readObservations(payload: unknown, toBillions: number): SeriesPoint[] {
   return points;
 }
 
-async function fetchSeries(key: FredKey, apiKey: string): Promise<SeriesResult> {
-  const config = FRED_SERIES[key];
+/**
+ * Una serie de FRED desde `start`, multiplicada por `scale`. Cacheada 6 h por
+ * el fetch de Next. Nunca tira: si falla vuelve vacía con su error.
+ */
+export async function fetchFredSeries(
+  id: string,
+  apiKey: string,
+  start: string,
+  scale = 1,
+): Promise<SeriesResult> {
   const url =
     FRED_OBSERVATIONS_URL +
     "?series_id=" +
-    config.id +
+    id +
     "&api_key=" +
     encodeURIComponent(apiKey) +
     "&file_type=json&observation_start=" +
-    LIQUIDITY_FETCH_START;
+    start;
 
   try {
     const response = await fetch(url, {
       next: { revalidate: LIQUIDITY_REVALIDATE_SECONDS },
     });
     if (!response.ok) {
-      return { id: config.id, points: [], error: "FRED " + response.status };
+      return { id, points: [], error: "FRED " + response.status };
     }
-    const points = readObservations(await response.json(), config.toBillions);
+    const points = readObservations(await response.json(), scale);
     if (!points.length) {
-      return { id: config.id, points: [], error: "Sin observaciones" };
+      return { id, points: [], error: "Sin observaciones" };
     }
-    return { id: config.id, points, error: null };
+    return { id, points, error: null };
   } catch (caught) {
     const message = caught instanceof Error ? caught.message : "red";
-    return { id: config.id, points: [], error: message };
+    return { id, points: [], error: message };
   }
+}
+
+function fetchSeries(key: FredKey, apiKey: string): Promise<SeriesResult> {
+  const config = FRED_SERIES[key];
+  return fetchFredSeries(config.id, apiKey, LIQUIDITY_FETCH_START, config.toBillions);
 }
 
 /** Una serie que falla no tumba al resto: cada una vuelve con su propio error. */

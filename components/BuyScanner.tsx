@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChartPanel } from "@/components/ChartPanel";
+import { CrashView } from "@/components/CrashView";
 import { LiquidityAlertBar } from "@/components/LiquidityAlertBar";
 import { LiquidityView } from "@/components/LiquidityView";
 import { MobileSheet } from "@/components/MobileSheet";
@@ -11,6 +12,7 @@ import { fetchSpotPrices } from "@/lib/binance";
 import { DESKTOP_MIN_PX, SCAN_INTERVAL_MS, WAIT_SORT_KEY } from "@/lib/constants";
 import { assignRelativeStars, compareScanRows, evaluateToken } from "@/lib/evaluate";
 import { TOKENS } from "@/lib/tokens";
+import { useCrash } from "@/lib/use-crash";
 import { useLiquidity } from "@/lib/use-liquidity";
 import { useLiquidityAlert } from "@/lib/use-liquidity-alert";
 import type { ScanRow, WaitSort } from "@/lib/types";
@@ -27,12 +29,13 @@ function useDesktop(): boolean {
   return desktop;
 }
 
-type AppView = "zonas" | "proyectos" | "guia" | "liquidez";
+type AppView = "zonas" | "proyectos" | "guia" | "liquidez" | "crash";
 
 export function BuyScanner() {
   const desktop = useDesktop();
   const liquidity = useLiquidity();
   const liquidityAlert = useLiquidityAlert(liquidity.data);
+  const crash = useCrash();
   const [view, setView] = useState<AppView>("zonas");
   const [dossierTicker, setDossierTicker] = useState<string | null>(null);
   const [dossierFromZonas, setDossierFromZonas] = useState(false);
@@ -46,6 +49,7 @@ export function BuyScanner() {
   const scanningRef = useRef(false);
 
   const reloadLiquidity = liquidity.reload;
+  const reloadCrash = crash.reload;
 
   const scan = useCallback(async () => {
     if (scanningRef.current) return;
@@ -53,6 +57,7 @@ export function BuyScanner() {
     setScanning(true);
     setError(null);
     void reloadLiquidity();
+    void reloadCrash();
     try {
       const prices = await fetchSpotPrices();
       const next: ScanRow[] = TOKENS.map((token) => {
@@ -93,7 +98,7 @@ export function BuyScanner() {
       scanningRef.current = false;
       setScanning(false);
     }
-  }, [reloadLiquidity]);
+  }, [reloadLiquidity, reloadCrash]);
 
   useEffect(() => {
     void scan();
@@ -115,7 +120,7 @@ export function BuyScanner() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (view === "liquidez") {
+      if (view === "liquidez" || view === "crash") {
         setView("zonas");
         return;
       }
@@ -165,6 +170,13 @@ export function BuyScanner() {
     setDossierFromZonas(false);
     setView("liquidez");
     liquidityAlert.dismiss();
+    if (!desktop) setSelected(null);
+  }
+
+  function openCrash(): void {
+    setDossierTicker(null);
+    setDossierFromZonas(false);
+    setView("crash");
     if (!desktop) setSelected(null);
   }
 
@@ -299,6 +311,8 @@ export function BuyScanner() {
         </div>
       ) : view === "liquidez" ? (
         <LiquidityView liquidity={liquidity} alert={liquidityAlert} />
+      ) : view === "crash" ? (
+        <CrashView crash={crash} />
       ) : (
         <ProjectView
           ticker={dossierTicker}
@@ -345,6 +359,13 @@ export function BuyScanner() {
         >
           Liquidez
           {liquidityAlert.alert ? <span className="tab-dot" aria-label="hay un aviso" /> : null}
+        </button>
+        <button
+          type="button"
+          aria-selected={view === "crash"}
+          onClick={() => openCrash()}
+        >
+          Crash
         </button>
       </nav>
     </div>

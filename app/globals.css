@@ -1597,3 +1597,248 @@ button {
 .liq-alert + .project-view > .project-bar {
   padding-top: 10px;
 }
+
+/* ---------- Crash ---------- */
+
+.crash-window {
+  border-left-color: var(--inv);
+}
+
+.crash-window h2 {
+  color: var(--inv);
+  font-size: 22px;
+  letter-spacing: 0.02em;
+}
+
+.crash-phase-dentro {
+  background: #2a1714;
+  box-shadow: inset 0 0 24px #c45c4a26;
+}
+
+.crash-phase-sin-datos {
+  border-left-color: var(--faint);
+}
+
+.crash-phase-sin-datos h2 {
+  color: var(--mute);
+}
+
+.crash-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.crash-tally span {
+  border: 1px solid var(--rule);
+  padding: 5px 8px;
+  color: var(--mute);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.crash-tally b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.crash-methods {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.crash-methods li {
+  border-top: 1px solid var(--rule);
+  padding-top: 8px;
+}
+
+.crash-method-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-size: 12px;
+}
+
+.crash-method-head b {
+  font-weight: 600;
+}
+
+.crash-method-head span {
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.crash-methods p {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.crash-factors {
+  display: grid;
+  gap: 0 24px;
+}
+
+.crash-rule-bad .rule-mark,
+.crash-rule-bad .rule-label,
+.crash-rule-bad .rule-detail {
+  color: var(--inv);
+}
+
+.crash-rule-good .rule-mark,
+.crash-rule-good .rule-label,
+.crash-rule-good .rule-detail {
+  color: var(--up);
+}
+
+.crash-rule-unmet .rule-mark {
+  color: var(--faint);
+}
+
+.crash-rule-unknown .rule-mark,
+.crash-rule-unknown .rule-detail {
+  color: var(--faint);
+}
+
+.crash-card {
+  border-top-width: 2px;
+}
+
+.crash-num {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.crash-value-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.crash-status {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.crash-note {
+  margin: 0;
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.crash-alerta {
+  border-top-color: var(--inv);
+}
+
+.crash-alerta .crash-status {
+  color: var(--inv);
+}
+
+.crash-vigilar {
+  border-top-color: var(--gold);
+}
+
+.crash-vigilar .crash-status {
+  color: var(--gold);
+}
+
+.crash-margen {
+  border-top-color: var(--up);
+}
+
+.crash-margen .crash-status {
+  color: var(--up);
+}
+
+.crash-sin-datos {
+  border-style: dashed;
+  border-color: #5a332c;
+}
+
+.crash-sin-datos .crash-status {
+  color: var(--faint);
+}
+
+.liq-legend .legend-sp {
+  color: #e8e0d0;
+}
+
+.liq-legend .legend-aaa {
+  color: #7ec8e3;
+}
+
+.liq-legend .legend-spread {
+  color: #ff7a9a;
+}
+
+.liq-legend .legend-range {
+  color: #ff7a9a;
+}
+
+.liq-legend .legend-range::before {
+  height: 10px;
+  opacity: 0.25;
+}
+
+.liq-legend .legend-profits {
+  color: #3ddc97;
+}
+
+.liq-legend .legend-crash {
+  color: #ff5a5a;
+}
+
+.liq-legend .legend-crash::before {
+  height: 10px;
+  opacity: 0.35;
+}
+
+.crash-window h2.crash-date {
+  font-size: 34px;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
+.crash-detail {
+  margin-top: 6px;
+  color: var(--mute);
+}
+
+.crash-combined {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.crash-combined b {
+  color: var(--inv);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.liq-legend .legend-projected {
+  color: var(--sell);
+}
+
+.liq-legend .legend-projected::before {
+  background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) !important;
+}
+
+@media (min-width: 720px) {
+  .crash-factors {
+    grid-template-columns: 1fr 1fr;
+  }
+}
