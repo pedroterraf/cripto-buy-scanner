@@ -16,7 +16,7 @@ export function TokenCard({ row, selected, onSelect, onOpenDossier }: TokenCardP
   const sellFinal = row.sellLevel === "TP3";
   return (
     <article
-      className={`card ${row.status}${sellFinal ? " sell-final" : ""}${selected ? " open" : ""}`}
+      className={`card ${row.status}${sellFinal ? " sell-final" : ""}${row.belowLadder ? " below" : ""}${selected ? " open" : ""}`}
       data-ticker={row.ticker}
     >
       <button

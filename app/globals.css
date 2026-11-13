@@ -143,9 +143,13 @@ button {
 
 .tally {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--rule);
   flex-shrink: 0;
+}
+
+.tally.wide {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .tally div {
@@ -176,6 +180,10 @@ button {
 
 .sell-count {
   color: var(--sell);
+}
+
+.below-count {
+  color: var(--gold);
 }
 
 .wait-sort {
@@ -258,6 +266,22 @@ button {
 
 .card.dead {
   border-color: #5a332c;
+}
+
+/* Perforó la última zona pero el semanal aún no cierra bajo INV. */
+.card.below {
+  border-style: dashed;
+  border-color: var(--gold);
+  background: transparent;
+}
+
+.card.wait.below .status-row {
+  color: var(--gold);
+}
+
+.card.buy.below {
+  border-style: dashed;
+  background: var(--gold-dim);
 }
 
 .card.sell {

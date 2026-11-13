@@ -150,7 +150,8 @@ export function BuyScanner() {
 
   const nSell = listed.filter((row) => row.status === "sell").length;
   const nBuy = listed.filter((row) => row.status === "buy").length;
-  const nWait = listed.filter((row) => row.status === "wait").length;
+  const nBelow = listed.filter((row) => row.status === "wait" && row.belowLadder).length;
+  const nWait = listed.filter((row) => row.status === "wait" && !row.belowLadder).length;
   const nDead = listed.filter((row) => row.status === "dead").length;
   const sheetOpen = Boolean(selected) && !desktop && view === "zonas";
 
@@ -235,7 +236,7 @@ export function BuyScanner() {
       {view === "zonas" ? (
         <div className="workspace">
           <div className="sidebar">
-            <section className="tally" aria-live="polite">
+            <section className={`tally${nBelow ? " wide" : ""}`} aria-live="polite">
               <div>
                 <span>En venta</span>
                 <strong className="sell-count">{rows.length ? nSell : "—"}</strong>
@@ -244,6 +245,12 @@ export function BuyScanner() {
                 <span>En compra</span>
                 <strong className="buy-count">{rows.length ? nBuy : "—"}</strong>
               </div>
+              {nBelow ? (
+                <div>
+                  <span>Bajo plan</span>
+                  <strong className="below-count">{nBelow}</strong>
+                </div>
+              ) : null}
               <div>
                 <span>Esperar</span>
                 <strong>{rows.length ? nWait : "—"}</strong>

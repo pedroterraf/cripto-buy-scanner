@@ -26,6 +26,18 @@ function activeBuyZone(token: TokenPlan, spot: number): PriceZone | null {
   return current;
 }
 
+/** % del plan que la escalera no asigna: la reserva de la regla de 1 zona (70/30). */
+function reservePercent(token: TokenPlan): number {
+  const spent = token.zones.reduce((sum, zone) => sum + zone.pct, 0);
+  return Math.max(0, Math.round(100 - spent));
+}
+
+/** Margen hasta la invalidación, en % del spot. */
+function invalidationGap(token: TokenPlan, spot: number): number | null {
+  if (token.invalidation == null || spot <= 0) return null;
+  return ((spot - token.invalidation) / spot) * 100;
+}
+
 function averageBuyPrice(zones: PriceZone[]): number {
   const weight = zones.reduce((sum, zone) => sum + zone.pct, 0);
   if (weight <= 0) return 0;
@@ -91,11 +103,13 @@ function distanceToSell(row: ScanRow): number {
 }
 
 function sortGroup(row: ScanRow): number {
-  if (row.spot <= 0) return 4;
+  if (row.spot <= 0) return 5;
   if (row.status === "sell") return 0;
   if (row.status === "buy") return 1;
-  if (row.status === "dead") return 3;
-  return 2;
+  if (row.status === "dead") return 4;
+  // Debajo de la escalera y sobre INV: no es "esperar", va pegado a las compras.
+  if (row.belowLadder) return 2;
+  return 3;
 }
 
 export function assignRelativeStars(rows: ScanRow[]): ScanRow[] {
@@ -123,6 +137,12 @@ export function compareScanRows(a: ScanRow, b: ScanRow, waitSort: WaitSort = "bu
     if (depth !== 0) return depth;
     const ratio = opportunityRatio(a) - opportunityRatio(b);
     if (ratio !== 0) return ratio;
+    return a.ticker.localeCompare(b.ticker);
+  }
+  if (a.belowLadder && b.belowLadder) {
+    // Más colchón hasta INV primero: el que está pegado al stop es el más frágil.
+    const cushion = (b.invGap ?? -Infinity) - (a.invGap ?? -Infinity);
+    if (cushion !== 0) return cushion;
     return a.ticker.localeCompare(b.ticker);
   }
   const wait =
@@ -207,15 +227,54 @@ export function evaluateToken(token: TokenPlan, spot: number): ScanRow {
   }
 
   const floor = token.zones[token.zones.length - 1];
+  const reserve = reservePercent(token);
+  const gap = invalidationGap(token, spot);
+  const pierced = "Perforó " + formatPrice(floor.low, token.digits) + ". ";
+  const stop =
+    token.invalidation == null
+      ? "Sin INV escrita: no hay stop, no cazar."
+      : "INV " +
+        formatPrice(token.invalidation, token.digits) +
+        " a −" +
+        (gap ?? 0).toFixed(1) +
+        "% (cierre semanal, no mecha).";
+
+  // Regla del plan: si perfora la última zona y el semanal no cierra bajo INV,
+  // entra la reserva que la escalera dejó sin asignar.
+  if (token.invalidation != null && reserve > 0) {
+    return {
+      ticker: token.ticker,
+      spot,
+      digits: token.digits,
+      token,
+      status: "buy",
+      badge: "Reserva",
+      fill: "Llenar " + reserve + "%",
+      detail: pierced + "Reserva del plan mientras aguante. " + stop,
+      belowLadder: true,
+      reservePct: reserve,
+      invGap: gap,
+      stars: 1,
+    };
+  }
+
   return {
     ticker: token.ticker,
     spot,
     digits: token.digits,
     token,
     status: "wait",
-    badge: "Debajo",
-    fill: "0% ahora",
-    detail: "Perforó " + formatPrice(floor.low, token.digits) + ". No cazar.",
+    badge: "Bajo plan",
+    fill: token.invalidation == null ? "0% ahora" : "INV −" + (gap ?? 0).toFixed(1) + "%",
+    detail:
+      pierced +
+      (reserve > 0
+        ? "Queda " + reserve + "% sin asignar. "
+        : "La escalera ya asignó el 100% arriba: no queda tramo. ") +
+      stop,
+    belowLadder: true,
+    reservePct: reserve,
+    invGap: gap,
     stars: 1,
   };
 }

@@ -226,6 +226,17 @@ function GuideView({ onBack }: { onBack: () => void }) {
             <li>2 zonas: 40% arriba / 60% más barata.</li>
             <li>1 zona: 70% en el rango, 30% reserva si perfora y el semanal no cierra bajo INV.</li>
             <li>
+              RON y LINEA escalan al 80% (32/48 y 24/32/24): el 20% restante es
+              reserva bajo el piso. Son las dos más frágiles del book y la escalera
+              las dejaba sin nada abajo.
+            </li>
+            <li>
+              Si el spot perfora la última zona y sigue sobre INV: con reserva sin
+              asignar la card pasa a &quot;Reserva&quot; y se llena ese tramo; sin reserva
+              (o sin INV escrita) queda en punteado &quot;Bajo plan&quot; con el margen a
+              INV, arriba de las que esperan, y no se promedia.
+            </li>
+            <li>
               Venta: 20% techo de cap (precio ATH si el float no creció; si
               diluyó, cap ATH ÷ circulante) · 30% máximo nuevo (~1,5×) · 50%
               euforia (ATH de precio o ~2×), trailing semanal.

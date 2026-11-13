@@ -39,6 +39,12 @@ export interface ScanRow {
   stars: StarCount;
   active?: PriceZone;
   sellLevel?: SellLevel;
+  /** El spot perforó el piso de la última zona sin cerrar debajo de la invalidación. */
+  belowLadder?: boolean;
+  /** % del plan sin asignar debajo de la escalera (100 − suma de las zonas). */
+  reservePct?: number;
+  /** Margen en % desde el spot hasta la invalidación. null si no hay INV escrita. */
+  invGap?: number | null;
 }
 
 export interface Candle {

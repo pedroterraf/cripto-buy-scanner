@@ -180,7 +180,7 @@ export const TOKEN_DOSSIERS: TokenDossier[] = [
     supply:
       "Génesis 72.009.990.000. ~34% circulante. Consensys 15% locked 5 años. El 75% del Ecosystem Fund veste ~10 años (más pesado al inicio). El unlock de sep 2026 fue a Consortium (Ignition / long-term), no a holders retail.",
     verdict:
-      "3★: ambición (Consensys + SWIFT) y burn dual; no hay fecha en la que los bancos paguen el token. No perseguir > 0,00287.",
+      "3★: ambición (Consensys + SWIFT) y burn dual; no hay fecha en la que los bancos paguen el token. Escalera 24/32/24 y 20% de reserva bajo 0,002070. No perseguir > 0,00287.",
   },
   {
     ticker: "AR",
@@ -245,7 +245,7 @@ export const TOKEN_DOSSIERS: TokenDossier[] = [
     supply:
       "Máximo 1 B a lo largo de ~108 meses desde 2022. Rewards 25%, community 30%, Sky Mavis 30%, ecosystem 15%. El circulante reportado se alineó al whitepaper (re-lock 2025). Sigue diluyendo hacia 1 B. ATH de precio 4,45 (mar 2024) fue ~1,35 B de cap con ~300 M circ, no 3,4 B. No hay quema: el base fee va a tesorería. No perseguir > 0,063.",
     verdict:
-      "2★: supply path a 1 B y negocio de games. Spot del bull 1,70 / 2,55 / 4,45 (cap viejo / 1,5× / precio ATH). Compra 0,049–0,056 / add 0,046–0,047. INV 0,044.",
+      "2★: supply path a 1 B y negocio de games. Spot del bull 1,70 / 2,55 / 4,45 (cap viejo / 1,5× / precio ATH). Compra 0,049–0,056 (32%) / add 0,046–0,047 (48%) y 20% de reserva bajo 0,0460. INV 0,044.",
   },
   {
     ticker: "APT",

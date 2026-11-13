@@ -213,15 +213,15 @@ export const TOKENS: TokenPlan[] = [
     digits: 4,
     invalidation: 0.044,
     zones: [
-      { label: "Compra", low: 0.049, high: 0.056, pct: 40 },
-      { label: "Add", low: 0.046, high: 0.047, pct: 60 },
+      { label: "Compra", low: 0.049, high: 0.056, pct: 32 },
+      { label: "Add", low: 0.046, high: 0.047, pct: 48 },
     ],
     tps: [
       { label: "TP1", price: 1.7 },
       { label: "TP2", price: 2.55 },
       { label: "TP3", price: 4.45 },
     ],
-    note: "TP1 = ATH cap ~1,35 B / float. 4,45 es euforia, no primer corte. No perseguir > 0,063",
+    note: "TP1 = ATH cap ~1,35 B / float. 4,45 es euforia, no primer corte. Reserva 20% bajo 0,0460 si el semanal no cierra bajo INV. No perseguir > 0,063",
     cycleFit: 2,
   },
   {
@@ -230,16 +230,16 @@ export const TOKENS: TokenPlan[] = [
     digits: 6,
     invalidation: 0.002,
     zones: [
-      { label: "Starter", low: 0.0022, high: 0.0024, pct: 30 },
-      { label: "Add", low: 0.0021, high: 0.00215, pct: 40 },
-      { label: "Pánico", low: 0.00207, high: 0.00207, pct: 30 },
+      { label: "Starter", low: 0.0022, high: 0.0024, pct: 24 },
+      { label: "Add", low: 0.0021, high: 0.00215, pct: 32 },
+      { label: "Pánico", low: 0.00207, high: 0.00207, pct: 24 },
     ],
     tps: [
       { label: "TP1", price: 0.0467 },
       { label: "TP2", price: 0.07 },
       { label: "TP3", price: 0.093 },
     ],
-    note: "ATH listing; ~34% circ / 72 B. No perseguir > 0,00287",
+    note: "ATH listing; ~34% circ / 72 B. Reserva 20% bajo 0,002070 si el semanal no cierra bajo INV. No perseguir > 0,00287",
     cycleFit: 3,
   },
   {
