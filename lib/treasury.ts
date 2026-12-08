@@ -71,13 +71,21 @@ async function fetchHistory(): Promise<Auction[]> {
 }
 
 /**
+ * La respuesta de TreasuryDirect pasa los 2 MB que acepta la caché de datos de
+ * Next: se guarda ya procesada (unos pocos KB) en memoria del servidor.
+ */
+let announcedCache: { at: number; auctions: Auction[] } | null = null;
+
+/**
  * TreasuryDirect: los ~6 meses recientes y lo ya anunciado que todavía no se
  * liquidó (la previsión de los próximos días).
  */
 async function fetchAnnounced(): Promise<Auction[]> {
-  const response = await fetch(TREASURY_ANNOUNCED_URL, {
-    next: { revalidate: LIQUIDITY_REVALIDATE_SECONDS },
-  });
+  const fresh = LIQUIDITY_REVALIDATE_SECONDS * 1000;
+  if (announcedCache && Date.now() - announcedCache.at < fresh) {
+    return announcedCache.auctions;
+  }
+  const response = await fetch(TREASURY_ANNOUNCED_URL, { cache: "no-store" });
   if (!response.ok) throw new Error("TreasuryDirect " + response.status);
   const body: unknown = await response.json();
   if (!Array.isArray(body)) throw new Error("TreasuryDirect: formato inesperado");
@@ -95,6 +103,7 @@ async function fetchAnnounced(): Promise<Auction[]> {
       maturingPrivateB: toNumber(row.privateHoldings) / 1e9,
     });
   }
+  announcedCache = { at: Date.now(), auctions: out };
   return out;
 }
 
