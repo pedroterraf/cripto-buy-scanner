@@ -276,3 +276,35 @@ export interface CrashPayload {
   /** Series que fallaron, por id de FRED. */
   failed: string[];
 }
+
+/** Valuación de un token: market cap contra revenue anual. Montos en millones de USD. */
+export interface ValuationRow {
+  ticker: string;
+  sector: string;
+  group: "red" | "app";
+  mcapM: number | null;
+  fdvM: number | null;
+  /** Revenue de los últimos 12 meses (DefiLlama). */
+  revenue1yM: number | null;
+  /** Últimos 30 días llevados a un año: el ritmo actual. */
+  revenueRunM: number | null;
+  /** Lo que llega al holder del token en 12 meses (buybacks, staking, quema). */
+  holders1yM: number | null;
+  /** Market cap / revenue 12 meses. null sin revenue suficiente. */
+  ps: number | null;
+  /** Cuánto se aparta el P/S de la mediana de su grupo: −0,4 = 40 % más barato. */
+  vsGroup: number | null;
+  band: string | null;
+  bandLabel: string;
+  /** Por qué no hay múltiplo, si no lo hay. */
+  note: string | null;
+}
+
+export interface ValuationPayload {
+  generatedAt: string;
+  rows: ValuationRow[];
+  /** Mediana del P/S por grupo. */
+  medians: { red: number | null; app: number | null };
+  /** Fuentes que fallaron. */
+  failed: string[];
+}

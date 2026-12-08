@@ -84,3 +84,17 @@ export function formatShortDate(iso: string): string {
     timeZone: "UTC",
   });
 }
+
+/** Monto en millones de USD: "US$ 46 M" o, desde 1.000, "US$ 1,43 mil M". */
+export function formatUsdMillions(valueM: number): string {
+  if (Math.abs(valueM) >= 1000) {
+    return "US$" + NBSP + localeNumber(valueM / 1000, 2) + NBSP + "mil" + NBSP + "M";
+  }
+  const digits = Math.abs(valueM) < 10 ? 1 : 0;
+  return "US$" + NBSP + localeNumber(valueM, digits) + NBSP + "M";
+}
+
+/** Múltiplo: "7,7×", "68×", "5.067×". */
+export function formatMultiple(value: number): string {
+  return localeNumber(value, value < 10 ? 1 : 0) + "×";
+}

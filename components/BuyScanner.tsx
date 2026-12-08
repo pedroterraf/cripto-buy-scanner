@@ -15,6 +15,7 @@ import { TOKENS } from "@/lib/tokens";
 import { useCrash } from "@/lib/use-crash";
 import { useLiquidity } from "@/lib/use-liquidity";
 import { useLiquidityAlert } from "@/lib/use-liquidity-alert";
+import { useValuation } from "@/lib/use-valuation";
 import type { ScanRow, WaitSort } from "@/lib/types";
 
 function useDesktop(): boolean {
@@ -36,6 +37,7 @@ export function BuyScanner() {
   const liquidity = useLiquidity();
   const liquidityAlert = useLiquidityAlert(liquidity.data);
   const crash = useCrash();
+  const valuation = useValuation();
   const [view, setView] = useState<AppView>("zonas");
   const [dossierTicker, setDossierTicker] = useState<string | null>(null);
   const [dossierFromZonas, setDossierFromZonas] = useState(false);
@@ -50,6 +52,7 @@ export function BuyScanner() {
 
   const reloadLiquidity = liquidity.reload;
   const reloadCrash = crash.reload;
+  const reloadValuation = valuation.reload;
 
   const scan = useCallback(async () => {
     if (scanningRef.current) return;
@@ -58,6 +61,7 @@ export function BuyScanner() {
     setError(null);
     void reloadLiquidity();
     void reloadCrash();
+    void reloadValuation();
     try {
       const prices = await fetchSpotPrices();
       const next: ScanRow[] = TOKENS.map((token) => {
@@ -98,7 +102,7 @@ export function BuyScanner() {
       scanningRef.current = false;
       setScanning(false);
     }
-  }, [reloadLiquidity, reloadCrash]);
+  }, [reloadLiquidity, reloadCrash, reloadValuation]);
 
   useEffect(() => {
     void scan();
@@ -299,6 +303,9 @@ export function BuyScanner() {
                   selected={selected?.ticker === row.ticker}
                   onSelect={setSelected}
                   onOpenDossier={openDossier}
+                  valuation={
+                    valuation.data?.rows.find((item) => item.ticker === row.ticker) ?? null
+                  }
                 />
               ))}
             </div>
@@ -324,6 +331,7 @@ export function BuyScanner() {
             setDossierFromZonas(false);
           }}
           onOpenGuide={() => setView("guia")}
+          valuation={valuation}
         />
       )}
 

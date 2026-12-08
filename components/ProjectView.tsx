@@ -1,8 +1,11 @@
 "use client";
 
+import { SectorTag, ValuationTable, valuationGap } from "@/components/ValuationTable";
 import { DOSSIER_AS_OF, TOKEN_DOSSIERS, dossierByTicker } from "@/lib/dossier";
+import { PROJECT_META } from "@/lib/valuation-config";
+import type { ValuationState } from "@/lib/use-valuation";
 import { TOKENS } from "@/lib/tokens";
-import { formatPrice, formatZoneRange } from "@/lib/format";
+import { formatMultiple, formatPrice, formatUsdMillions, formatZoneRange } from "@/lib/format";
 import type { StarCount } from "@/lib/types";
 
 const STAR_SLOTS = [1, 2, 3, 4, 5] as const;
@@ -14,6 +17,7 @@ interface ProjectViewProps {
   onBack: () => void;
   onOpenToken: (ticker: string) => void;
   onOpenGuide: () => void;
+  valuation: ValuationState;
 }
 
 function StarRow({ stars, labeled = true }: { stars: StarCount; labeled?: boolean }) {
@@ -35,6 +39,7 @@ export function ProjectView({
   onBack,
   onOpenToken,
   onOpenGuide,
+  valuation,
 }: ProjectViewProps) {
   if (showGuide) {
     return <GuideView onBack={onBack} />;
@@ -47,12 +52,18 @@ export function ProjectView({
         ticker={item.ticker}
         fromZonas={fromZonas}
         onBack={onBack}
+        valuation={valuation}
       />
     );
   }
 
   return (
-    <ProjectCatalog onBack={onBack} onOpenToken={onOpenToken} onOpenGuide={onOpenGuide} />
+    <ProjectCatalog
+      onBack={onBack}
+      onOpenToken={onOpenToken}
+      onOpenGuide={onOpenGuide}
+      valuation={valuation}
+    />
   );
 }
 
@@ -60,10 +71,12 @@ function ProjectCatalog({
   onBack,
   onOpenToken,
   onOpenGuide,
+  valuation,
 }: {
   onBack: () => void;
   onOpenToken: (ticker: string) => void;
   onOpenGuide: () => void;
+  valuation: ValuationState;
 }) {
   return (
     <div className="project-view">
@@ -80,6 +93,13 @@ function ProjectCatalog({
         </button>
       </header>
       <div className="project-catalog">
+        <ValuationTable
+          data={valuation.data}
+          loading={valuation.loading}
+          error={valuation.error}
+          onOpenToken={onOpenToken}
+        />
+        <h2 className="catalog-subhead">Fichas</h2>
         <div className="project-grid">
           {TOKEN_DOSSIERS.map((item) => (
             <button
@@ -93,7 +113,12 @@ function ProjectCatalog({
                 <span className="pick-ticker">{item.ticker}</span>
                 <StarRow stars={item.stars} labeled={false} />
               </span>
-              <span className="pick-name">{item.name}</span>
+              <span className="pick-name">
+                {item.name}
+                {PROJECT_META[item.ticker] ? (
+                  <SectorTag sector={PROJECT_META[item.ticker].sector} />
+                ) : null}
+              </span>
               <span className="pick-verdict">{item.verdict}</span>
             </button>
           ))}
@@ -107,13 +132,17 @@ function TokenDossierView({
   ticker,
   fromZonas,
   onBack,
+  valuation,
 }: {
   ticker: string;
   fromZonas: boolean;
   onBack: () => void;
+  valuation: ValuationState;
 }) {
   const item = dossierByTicker(ticker);
   const plan = TOKENS.find((token) => token.ticker === ticker);
+  const meta = PROJECT_META[ticker];
+  const val = valuation.data?.rows.find((row) => row.ticker === ticker) ?? null;
   if (!item) return null;
 
   return (
@@ -138,7 +167,18 @@ function TokenDossierView({
             <p className="dossier-kicker">Ficha</p>
             <h2>
               {item.ticker} · {item.name} <StarRow stars={item.stars} />
+              {meta ? <SectorTag sector={meta.sector} /> : null}
             </h2>
+            {val ? (
+              <p className={`dossier-val val-row-${val.band ?? "sin-dato"}`}>
+                <b>{val.bandLabel}</b> · {valuationGap(val)}
+                {val.ps != null ? " · P/S " + formatMultiple(val.ps) : ""}
+                {val.mcapM != null ? " · cap " + formatUsdMillions(val.mcapM) : ""}
+                {val.revenue1yM != null
+                  ? " · revenue 12m " + formatUsdMillions(val.revenue1yM)
+                  : ""}
+              </p>
+            ) : null}
             {plan ? (
               <p className="dossier-plan">
                 {plan.zones

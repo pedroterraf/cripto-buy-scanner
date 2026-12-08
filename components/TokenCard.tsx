@@ -1,7 +1,9 @@
 "use client";
 
-import { formatPrice, formatZoneRange } from "@/lib/format";
-import type { ScanRow } from "@/lib/types";
+import { SectorTag, valuationGap } from "@/components/ValuationTable";
+import { formatMultiple, formatPrice, formatZoneRange } from "@/lib/format";
+import { PROJECT_META } from "@/lib/valuation-config";
+import type { ScanRow, ValuationRow } from "@/lib/types";
 
 const STAR_SLOTS = [1, 2, 3, 4, 5] as const;
 
@@ -10,10 +12,18 @@ interface TokenCardProps {
   selected: boolean;
   onSelect: (row: ScanRow) => void;
   onOpenDossier: (ticker: string) => void;
+  valuation: ValuationRow | null;
 }
 
-export function TokenCard({ row, selected, onSelect, onOpenDossier }: TokenCardProps) {
+export function TokenCard({
+  row,
+  selected,
+  onSelect,
+  onOpenDossier,
+  valuation,
+}: TokenCardProps) {
   const sellFinal = row.sellLevel === "TP3";
+  const sector = PROJECT_META[row.ticker]?.sector;
   return (
     <article
       className={`card ${row.status}${sellFinal ? " sell-final" : ""}${row.belowLadder ? " below" : ""}${selected ? " open" : ""}`}
@@ -35,6 +45,7 @@ export function TokenCard({ row, selected, onSelect, onOpenDossier }: TokenCardP
                 </span>
               ))}
             </span>
+            {sector ? <SectorTag sector={sector} /> : null}
           </span>
           <span className="spot">{formatPrice(row.spot, row.digits)}</span>
         </div>
@@ -42,6 +53,15 @@ export function TokenCard({ row, selected, onSelect, onOpenDossier }: TokenCardP
           <span>{row.badge}</span>
           <span>{row.fill}</span>
         </div>
+        {valuation ? (
+          <div className={`val-line val-row-${valuation.band ?? "sin-dato"}`}>
+            <b>{valuation.bandLabel}</b>
+            <span>
+              {valuation.ps != null ? "P/S " + formatMultiple(valuation.ps) + " · " : ""}
+              {valuationGap(valuation)}
+            </span>
+          </div>
+        ) : null}
         <div className="prices">
           {row.status === "sell"
             ? row.token.tps.map((tp) => (
