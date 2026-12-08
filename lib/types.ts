@@ -128,6 +128,41 @@ export interface RegimeResult {
   stressRules: RegimeRule[];
 }
 
+/**
+ * Flujo de caja del Tesoro por subastas, en miles de millones de USD.
+ * Positivo: vence más de lo que vende, devuelve dólares al mercado.
+ * Negativo: vende más de lo que vence, los saca.
+ */
+export interface TreasuryDay {
+  /** Día de liquidación, YYYY-MM-DD. */
+  date: string;
+  bills: number;
+  coupons: number;
+  net: number;
+  /** Anunciado pero todavía no liquidado. */
+  forecast: boolean;
+}
+
+export interface TreasuryWeek {
+  /** Lunes de la semana, YYYY-MM-DD. */
+  week: string;
+  bills: number;
+  coupons: number;
+  net: number;
+  forecast: boolean;
+}
+
+export interface TreasuryFlow {
+  /** Liquidaciones de hoy en adelante (lo ya anunciado). */
+  upcoming: TreasuryDay[];
+  upcomingNet: number | null;
+  last4wNet: number | null;
+  weeks: TreasuryWeek[];
+  /** Último día con subasta anunciada. */
+  forecastUntil: string | null;
+  error: string | null;
+}
+
 export interface LiquidityPayload {
   generatedAt: string;
   regime: RegimeResult;
@@ -135,6 +170,7 @@ export interface LiquidityPayload {
   /** Liquidez neta semanal para el gráfico principal. */
   netLiquidity: SeriesPoint[];
   netLiquidityError: string | null;
+  treasury: TreasuryFlow;
   /** Series que fallaron, por id de FRED. */
   failed: string[];
 }

@@ -7,6 +7,7 @@ import {
   trimForChart,
 } from "@/lib/liquidity";
 import { FRED_SERIES, type FredKey } from "@/lib/liquidity-config";
+import { fetchTreasuryFlow } from "@/lib/treasury";
 import type { LiquidityPayload } from "@/lib/types";
 
 /** Los datos de FRED son semanales: la caché vive en cada fetch (6 h). */
@@ -24,11 +25,12 @@ function emptyBundle(error: string): FredBundle {
 export async function GET(): Promise<Response> {
   const apiKey = process.env.FRED_API_KEY;
 
-  const [bundle, stablecoins] = await Promise.all([
+  const [bundle, stablecoins, treasury] = await Promise.all([
     apiKey
       ? fetchFredBundle(apiKey)
       : Promise.resolve(emptyBundle("Falta FRED_API_KEY")),
     fetchStablecoinSupply(),
+    fetchTreasuryFlow(),
   ]);
 
   const net = buildNetLiquidity(bundle.walcl, bundle.tga, bundle.rrp);
@@ -52,6 +54,7 @@ export async function GET(): Promise<Response> {
     metrics,
     netLiquidity: trimForChart(net.points),
     netLiquidityError: net.error,
+    treasury,
     failed,
   };
 

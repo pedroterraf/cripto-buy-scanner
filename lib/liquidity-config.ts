@@ -4,6 +4,16 @@
 export const FRED_OBSERVATIONS_URL = "https://api.stlouisfed.org/fred/series/observations";
 export const STABLECOINS_URL = "https://stablecoins.llama.fi/stablecoincharts/all";
 
+/** Subastas del Tesoro: historia (Fiscal Data) y lo anunciado (TreasuryDirect). */
+export const TREASURY_AUCTIONS_URL =
+  "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query";
+export const TREASURY_ANNOUNCED_URL =
+  "https://www.treasurydirect.gov/TA_WS/securities/announced?format=json";
+/** Desde cuándo pedimos subastas; alcanza para un año de barras con margen. */
+export const TREASURY_HISTORY_START = "2025-06-01";
+/** Semanas que mostramos en el gráfico de barras del Tesoro. */
+export const TREASURY_WEEKS = 52;
+
 /** Los datos de la Fed son semanales: 6 h de caché alcanza y sobra. */
 export const LIQUIDITY_REVALIDATE_SECONDS = 6 * 60 * 60;
 

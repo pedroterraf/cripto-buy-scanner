@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Sparkline } from "@/components/Sparkline";
+import { TreasuryFlowBlock } from "@/components/TreasuryFlowBlock";
 import { fetchKlines } from "@/lib/binance";
 import { DESKTOP_MIN_PX, WEEKLY_KLINE_LIMIT } from "@/lib/constants";
 import { drawLiquidityChart, type LiquidityChartHandle } from "@/lib/draw-liquidity-chart";
@@ -330,6 +331,8 @@ export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
               </ul>
             </section>
           ) : null}
+
+          <TreasuryFlowBlock flow={data?.treasury ?? null} compact={!desktop} />
 
           <section className="liq-chart-block">
             <div className="liq-chart-head">

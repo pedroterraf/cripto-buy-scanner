@@ -1060,6 +1060,7 @@ button {
 }
 
 .liq-regime,
+.liq-tsy,
 .liq-chart-block,
 .liq-cards-block,
 .liq-agenda {
@@ -1256,6 +1257,120 @@ button {
   border: 1px solid var(--rule);
 }
 
+/* Tesoro: saca o pone dólares */
+
+.tsy-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.tsy-stat {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--rule);
+  border-left-width: 3px;
+  background: var(--carbon);
+  padding: 12px;
+}
+
+.tsy-stat-up {
+  border-left-color: var(--up);
+}
+
+.tsy-stat-down {
+  border-left-color: var(--inv);
+}
+
+.tsy-stat-flat {
+  border-left-color: var(--faint);
+}
+
+.tsy-stat strong {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.tsy-verb {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tsy-days {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.tsy-day {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+}
+
+.tsy-day:last-child {
+  border-bottom: 0;
+}
+
+.tsy-day b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tsy-day em {
+  margin-left: 6px;
+  color: var(--gold);
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tsy-what {
+  color: var(--mute);
+  font-size: 11px;
+  min-width: 0;
+}
+
+.tsy-day strong {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.tsy-legend span::before {
+  width: 10px;
+  height: 10px;
+}
+
+.tsy-legend .legend-up::before {
+  background: var(--up);
+}
+
+.tsy-legend .legend-down::before {
+  background: var(--inv);
+}
+
+.tsy-legend .legend-forecast::before {
+  background: var(--inv);
+  opacity: 0.4;
+}
+
+.tsy-chart-stage {
+  position: relative;
+  height: 220px;
+  margin-top: 10px;
+  border: 1px solid var(--rule);
+}
+
 /* Tarjetas */
 
 .liq-grid {
@@ -1440,6 +1555,17 @@ button {
   text-align: center;
 }
 
+@media (max-width: 480px) {
+  .tsy-day {
+    grid-template-columns: 1fr auto;
+  }
+
+  .tsy-what {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 @media (min-width: 640px) {
   .liq-scroll {
     padding: 16px;
@@ -1460,10 +1586,15 @@ button {
   }
 
   .liq-regime,
+  .liq-tsy,
   .liq-chart-block,
   .liq-cards-block,
   .liq-agenda {
     padding: 18px;
+  }
+
+  .tsy-chart-stage {
+    height: 260px;
   }
 
   .liq-chart-head .tf-switch {
