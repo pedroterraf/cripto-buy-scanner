@@ -1,10 +1,10 @@
-// Avisos de la pestaña Liquidez. Todo se decide contra la fecha del dato de la
-// Fed, no contra el reloj: cada reporte semanal avisa a lo sumo una vez, y
-// volver a abrir la app no repite un aviso ya visto.
+// Avisos de la pestaña Liquidez. Todo se decide contra la fecha del dato, no
+// contra el reloj: cada reporte semanal de la Fed y cada día de liquidación del
+// Tesoro avisan a lo sumo una vez, y volver a abrir la app no repite un aviso.
 
 import { ALERT_SEEN_KEY, LIQUIDITY_ALERT } from "@/lib/liquidity-config";
 import { formatDeltaUsdB, formatShortDate } from "@/lib/format";
-import type { LiquidityPayload, RegimeKey } from "@/lib/types";
+import type { LiquidityPayload, RegimeKey, TreasuryDay } from "@/lib/types";
 
 export type AlertLevel = "strong" | "warn" | "info";
 
@@ -21,7 +21,11 @@ export interface AlertSeen {
   dataDate: string;
   regime: RegimeKey;
   stress: boolean;
+  /** Último día de liquidación del Tesoro ya avisado, o null. */
+  treasuryDate: string | null;
 }
+
+const TREASURY_PREFIX = "tesoro:";
 
 function readNumber(payload: LiquidityPayload, key: string, label: string): number | null {
   const metric = payload.metrics.find((item) => item.key === key);
@@ -48,19 +52,39 @@ export function readSeen(): AlertSeen | null {
       dataDate: parsed.dataDate,
       regime: parsed.regime as RegimeKey,
       stress: Boolean(parsed.stress),
+      treasuryDate: typeof parsed.treasuryDate === "string" ? parsed.treasuryDate : null,
     };
   } catch {
     return null;
   }
 }
 
-export function writeSeen(payload: LiquidityPayload): void {
+/**
+ * Da por visto el estado de la Fed y, del Tesoro, solo lo que ya se mostró:
+ * el aviso actual si era del Tesoro, o todo lo anunciado cuando `all` (se abrió
+ * la pestaña y el bloque del Tesoro está a la vista). Así un aviso del Tesoro
+ * que esperaba detrás de uno de la Fed no se pierde al cerrar la barra.
+ */
+export function writeSeen(
+  payload: LiquidityPayload,
+  shown: LiquidityAlert | null,
+  all: boolean,
+): void {
   const dataDate = dataDateOf(payload);
   if (!dataDate) return;
+  const previous = readSeen()?.treasuryDate ?? null;
+  let treasuryDate = previous;
+  if (all) {
+    treasuryDate = payload.treasury.forecastUntil ?? previous;
+  } else if (shown?.id.startsWith(TREASURY_PREFIX)) {
+    treasuryDate = shown.id.slice(TREASURY_PREFIX.length);
+  }
+  if (previous && treasuryDate && treasuryDate < previous) treasuryDate = previous;
   const seen: AlertSeen = {
     dataDate,
     regime: payload.regime.key,
     stress: payload.regime.stressActive,
+    treasuryDate,
   };
   try {
     window.localStorage.setItem(ALERT_SEEN_KEY, JSON.stringify(seen));
@@ -85,9 +109,8 @@ const REGIME_RANK: Record<RegimeKey, number> = {
  * 1. cambió el régimen,
  * 2. se encendió el estrés de mercado,
  * 3. llegó un reporte nuevo con un salto grande aunque el cartel no se mueva.
- * Sin nada de eso, no molesta.
  */
-export function buildAlert(
+function buildFedAlert(
   payload: LiquidityPayload,
   seen: AlertSeen | null,
 ): LiquidityAlert | null {
@@ -160,4 +183,45 @@ export function buildAlert(
   }
 
   return null;
+}
+
+function treasuryDetail(day: TreasuryDay): string {
+  const parts: string[] = [];
+  if (Math.abs(day.bills) >= 1) parts.push("letras " + formatDeltaUsdB(day.bills));
+  if (Math.abs(day.coupons) >= 1) parts.push("bonos " + formatDeltaUsdB(day.coupons));
+  const split = parts.length ? " (" + parts.join(", ") + ")" : "";
+  return "Vence más deuda de la que vende: entra liquidez al mercado" + split + ".";
+}
+
+/**
+ * El Tesoro anunció un día en que devuelve dólares por encima del umbral.
+ * Avisa del más cercano que todavía no se avisó; hoy cuenta, ayer no.
+ */
+function buildTreasuryAlert(
+  payload: LiquidityPayload,
+  seen: AlertSeen | null,
+): LiquidityAlert | null {
+  const already = seen?.treasuryDate ?? "";
+  const day = payload.treasury.upcoming.find(
+    (item) => item.date > already && item.net >= LIQUIDITY_ALERT.treasuryReturnDayB,
+  );
+  if (!day) return null;
+  return {
+    id: TREASURY_PREFIX + day.date,
+    level: "info",
+    title:
+      "El Tesoro devuelve " + formatDeltaUsdB(day.net) + " el " + formatShortDate(day.date),
+    detail: treasuryDetail(day),
+  };
+}
+
+/**
+ * Un aviso a la vez: primero la Fed (lo que ya pasó y mueve el régimen), después
+ * el Tesoro (lo anunciado que viene). Sin nada de eso, no molesta.
+ */
+export function buildAlert(
+  payload: LiquidityPayload,
+  seen: AlertSeen | null,
+): LiquidityAlert | null {
+  return buildFedAlert(payload, seen) ?? buildTreasuryAlert(payload, seen);
 }

@@ -68,6 +68,8 @@ export const LIQUIDITY_ALERT = {
   weeklyNetJumpB: 100,
   /** Salto del balance de la Fed en una semana que amerita avisar. */
   weeklyWalclJumpB: 50,
+  /** Día anunciado en que el Tesoro devuelve al menos esto, en miles de millones. */
+  treasuryReturnDayB: 20,
   /** Regímenes que avisan aunque sea lo primero que ve el navegador. */
   loudRegimes: ["fuerte", "expandiendo"] as const,
 } as const;

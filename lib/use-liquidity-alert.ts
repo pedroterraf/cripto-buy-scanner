@@ -13,8 +13,11 @@ export type NotifyPermission = NotificationPermission | "unsupported";
 
 export interface LiquidityAlertState {
   alert: LiquidityAlert | null;
-  /** Lo da por visto: no vuelve a aparecer hasta el próximo reporte de la Fed. */
-  dismiss: () => void;
+  /**
+   * Da por visto el aviso actual y muestra el siguiente si había otro en
+   * espera. Con `all` da por visto todo (se abrió la pestaña Liquidez).
+   */
+  dismiss: (all?: boolean) => void;
   permission: NotifyPermission;
   requestPermission: () => void;
 }
@@ -51,10 +54,17 @@ export function useLiquidityAlert(data: LiquidityPayload | null): LiquidityAlert
     }
   }, [alert, permission]);
 
-  const dismiss = useCallback(() => {
-    if (data) writeSeen(data);
-    setAlert(null);
-  }, [data]);
+  const dismiss = useCallback(
+    (all = false) => {
+      if (!data) {
+        setAlert(null);
+        return;
+      }
+      writeSeen(data, alert, all);
+      setAlert(all ? null : buildAlert(data, readSeen()));
+    },
+    [data, alert],
+  );
 
   const requestPermission = useCallback(() => {
     if (!("Notification" in window)) return;

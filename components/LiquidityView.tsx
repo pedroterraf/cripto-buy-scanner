@@ -395,7 +395,8 @@ export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
             {alert.permission === "granted" ? (
               <p className="liq-note liq-notify-on">
                 Avisos activados. Te salta una notificación cuando cambia el régimen,
-                se enciende el estrés o llega un reporte con un salto grande.
+                se enciende el estrés, llega un reporte con un salto grande o el
+                Tesoro anuncia un día en que devuelve dólares.
               </p>
             ) : null}
             {alert.permission === "denied" ? (

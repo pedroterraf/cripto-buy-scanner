@@ -169,7 +169,7 @@ export function BuyScanner() {
     setDossierTicker(null);
     setDossierFromZonas(false);
     setView("liquidez");
-    liquidityAlert.dismiss();
+    liquidityAlert.dismiss(true);
     if (!desktop) setSelected(null);
   }
 
@@ -222,7 +222,7 @@ export function BuyScanner() {
         <LiquidityAlertBar
           alert={liquidityAlert.alert}
           onOpen={openLiquidity}
-          onDismiss={liquidityAlert.dismiss}
+          onDismiss={() => liquidityAlert.dismiss()}
         />
       ) : null}
 
