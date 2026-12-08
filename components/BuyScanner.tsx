@@ -6,6 +6,7 @@ import { CrashView } from "@/components/CrashView";
 import { LiquidityAlertBar } from "@/components/LiquidityAlertBar";
 import { LiquidityView } from "@/components/LiquidityView";
 import { MobileSheet } from "@/components/MobileSheet";
+import { CycleView } from "@/components/CycleView";
 import { ProjectView } from "@/components/ProjectView";
 import { TokenCard } from "@/components/TokenCard";
 import { fetchSpotPrices } from "@/lib/binance";
@@ -16,6 +17,7 @@ import { useCrash } from "@/lib/use-crash";
 import { useLiquidity } from "@/lib/use-liquidity";
 import { useLiquidityAlert } from "@/lib/use-liquidity-alert";
 import { useValuation } from "@/lib/use-valuation";
+import { useCycle } from "@/lib/use-cycle";
 import type { ScanRow, WaitSort } from "@/lib/types";
 
 function useDesktop(): boolean {
@@ -30,7 +32,7 @@ function useDesktop(): boolean {
   return desktop;
 }
 
-type AppView = "zonas" | "proyectos" | "guia" | "liquidez" | "crash";
+type AppView = "zonas" | "proyectos" | "guia" | "liquidez" | "crash" | "ciclo";
 
 export function BuyScanner() {
   const desktop = useDesktop();
@@ -38,6 +40,7 @@ export function BuyScanner() {
   const liquidityAlert = useLiquidityAlert(liquidity.data);
   const crash = useCrash();
   const valuation = useValuation();
+  const cycle = useCycle();
   const [view, setView] = useState<AppView>("zonas");
   const [dossierTicker, setDossierTicker] = useState<string | null>(null);
   const [dossierFromZonas, setDossierFromZonas] = useState(false);
@@ -53,6 +56,7 @@ export function BuyScanner() {
   const reloadLiquidity = liquidity.reload;
   const reloadCrash = crash.reload;
   const reloadValuation = valuation.reload;
+  const reloadCycle = cycle.reload;
 
   const scan = useCallback(async () => {
     if (scanningRef.current) return;
@@ -62,6 +66,7 @@ export function BuyScanner() {
     void reloadLiquidity();
     void reloadCrash();
     void reloadValuation();
+    void reloadCycle();
     try {
       const prices = await fetchSpotPrices();
       const next: ScanRow[] = TOKENS.map((token) => {
@@ -102,7 +107,7 @@ export function BuyScanner() {
       scanningRef.current = false;
       setScanning(false);
     }
-  }, [reloadLiquidity, reloadCrash, reloadValuation]);
+  }, [reloadLiquidity, reloadCrash, reloadValuation, reloadCycle]);
 
   useEffect(() => {
     void scan();
@@ -124,7 +129,7 @@ export function BuyScanner() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (view === "liquidez" || view === "crash") {
+      if (view === "liquidez" || view === "crash" || view === "ciclo") {
         setView("zonas");
         return;
       }
@@ -181,6 +186,13 @@ export function BuyScanner() {
     setDossierTicker(null);
     setDossierFromZonas(false);
     setView("crash");
+    if (!desktop) setSelected(null);
+  }
+
+  function openCycle(): void {
+    setDossierTicker(null);
+    setDossierFromZonas(false);
+    setView("ciclo");
     if (!desktop) setSelected(null);
   }
 
@@ -313,13 +325,20 @@ export function BuyScanner() {
           </div>
 
           {desktop ? (
-            <ChartPanel row={selected} desktop onClose={() => setSelected(null)} />
+            <ChartPanel
+              row={selected}
+              desktop
+              onClose={() => setSelected(null)}
+              cycle={cycle.overlay}
+            />
           ) : null}
         </div>
       ) : view === "liquidez" ? (
         <LiquidityView liquidity={liquidity} alert={liquidityAlert} />
       ) : view === "crash" ? (
         <CrashView crash={crash} />
+      ) : view === "ciclo" ? (
+        <CycleView cycle={cycle} liquidity={liquidity} crash={crash} />
       ) : (
         <ProjectView
           ticker={dossierTicker}
@@ -341,6 +360,7 @@ export function BuyScanner() {
             row={selected ?? sheetRow}
             desktop={false}
             onClose={() => setSelected(null)}
+            cycle={cycle.overlay}
           />
         </MobileSheet>
       )}
@@ -374,6 +394,13 @@ export function BuyScanner() {
           onClick={() => openCrash()}
         >
           Crash
+        </button>
+        <button
+          type="button"
+          aria-selected={view === "ciclo"}
+          onClick={() => openCycle()}
+        >
+          Ciclo
         </button>
       </nav>
     </div>

@@ -308,3 +308,66 @@ export interface ValuationPayload {
   /** Fuentes que fallaron. */
   failed: string[];
 }
+
+/** Un punto del ciclo leído de los datos: cierre diario, MVRV y miedo ese día. */
+export interface CycleAnchor {
+  date: string;
+  price: number;
+  mvrv: number | null;
+  /** Índice de miedo y codicia (desde 2018). */
+  fng: number | null;
+}
+
+/** Un ciclo de halving medido sobre el precio diario. */
+export interface CycleRecord {
+  halving: string;
+  /** Piso del bear anterior; null en el primer ciclo medido. */
+  prevBottom: CycleAnchor | null;
+  rallyStart: CycleAnchor;
+  preHigh: CycleAnchor;
+  /** Primer cierre sobre el máximo histórico anterior después del halving. */
+  breakout: CycleAnchor | null;
+  top: CycleAnchor;
+  /** Piso del bear; null mientras el ciclo sigue abierto. */
+  bottom: CycleAnchor | null;
+  bearDays: number | null;
+  /** Caída del techo al piso, positiva: 0,77 = −77 %. */
+  drawdown: number | null;
+  /** Techo contra el techo del ciclo anterior. */
+  topMultiple: number | null;
+  /** Entra en la proyección de fechas (desde 2016). */
+  inModel: boolean;
+}
+
+export interface SparkPoint {
+  time: string;
+  value: number;
+}
+
+export interface CycleHistoryPayload {
+  /** Último día con datos de Coin Metrics. */
+  asOf: string | null;
+  cycles: CycleRecord[];
+  projection: {
+    /** Caída esperada del bear: de la extrapolación (shallow) a la última (deep). */
+    drawdown: { shallow: number; deep: number } | null;
+    /** Techo esperado contra el último techo. */
+    topMultiple: { low: number; high: number } | null;
+  };
+  mvrv: {
+    date: string;
+    value: number;
+    price: number;
+    /** Precio realizado: lo que pagó en promedio cada BTC la última vez que se movió. */
+    realizedPrice: number;
+    spark: SparkPoint[];
+  } | null;
+  fearGreed: {
+    date: string;
+    value: number;
+    label: string;
+    avg7: number;
+    spark: SparkPoint[];
+  } | null;
+  failed: string[];
+}

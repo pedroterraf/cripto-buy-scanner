@@ -2159,3 +2159,309 @@ button {
     padding: 18px;
   }
 }
+
+/* Ciclo */
+
+.cyc-verdict {
+  border: 1px solid var(--rule);
+  border-left-width: 3px;
+  background: var(--panel);
+  padding: 14px;
+}
+
+.cyc-verdict h2 {
+  margin-top: 4px;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.cyc-comprar {
+  border-left-color: var(--up);
+}
+
+.cyc-comprar h2 {
+  color: var(--up);
+}
+
+.cyc-acumular {
+  border-left-color: var(--gold);
+}
+
+.cyc-acumular h2 {
+  color: var(--gold);
+}
+
+.cyc-mantener,
+.cyc-esperar {
+  border-left-color: var(--wait);
+}
+
+.cyc-mantener h2,
+.cyc-esperar h2 {
+  color: var(--wait);
+}
+
+.cyc-vender {
+  border-left-color: var(--sell);
+}
+
+.cyc-vender h2 {
+  color: var(--sell);
+}
+
+.cyc-phase {
+  margin: 10px 0 0;
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cyc-signals,
+.cyc-steps {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.cyc-signal {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 2px 10px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+}
+
+.cyc-signal:last-child,
+.cyc-step:last-child {
+  border-bottom: 0;
+}
+
+.cyc-mark {
+  text-align: center;
+  font-size: 11px;
+}
+
+.cyc-signal-label {
+  color: var(--ink);
+  min-width: 0;
+}
+
+.cyc-signal-value {
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.cyc-signal-detail {
+  grid-column: 2 / -1;
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.cyc-tone-buy .cyc-mark,
+.cyc-tone-buy .cyc-signal-value {
+  color: var(--up);
+}
+
+.cyc-tone-sell .cyc-mark,
+.cyc-tone-sell .cyc-signal-value {
+  color: var(--sell);
+}
+
+.cyc-tone-neutral .cyc-mark,
+.cyc-tone-unknown .cyc-mark {
+  color: var(--faint);
+}
+
+.cyc-step {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cyc-step-tag {
+  align-self: start;
+  border: 1px solid currentColor;
+  padding: 4px 0;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cyc-step-comprar .cyc-step-tag {
+  color: var(--up);
+}
+
+.cyc-step-vender .cyc-step-tag {
+  color: var(--sell);
+}
+
+.cyc-step-mantener .cyc-step-tag,
+.cyc-step-esperar .cyc-step-tag {
+  color: var(--wait);
+}
+
+.cyc-step-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cyc-step-main b {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cyc-step-main em {
+  margin-left: 8px;
+  color: var(--gold);
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cyc-step-when {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.cyc-step-note {
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.cyc-when-pasado {
+  opacity: 0.55;
+}
+
+.cyc-when-ahora {
+  background: linear-gradient(90deg, #d4b46a14, transparent 70%);
+}
+
+.cyc-legend span::before {
+  width: 10px;
+  height: 10px;
+  opacity: 0.6;
+}
+
+.cycle-toggle {
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+@media (min-width: 1024px) {
+  .cyc-verdict {
+    padding: 18px;
+  }
+}
+
+/* Que ninguna fila con texto sin cortar ensanche la columna en móvil. */
+.liq-body > * {
+  min-width: 0;
+}
+
+.cyc-signal {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+}
+
+@media (max-width: 480px) {
+  .cyc-signal {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+
+  .cyc-signal-value {
+    grid-column: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .cyc-step {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .cyc-step-tag {
+    justify-self: start;
+    padding: 3px 8px;
+  }
+
+  .tabbar {
+    gap: 2px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .tabbar button {
+    letter-spacing: 0.04em;
+    font-size: 10px;
+  }
+}
+
+/* Ciclo: MVRV y miedo y codicia */
+
+.cyc-gauges .tsy-stat strong small {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.cyc-spark {
+  display: block;
+  width: 100%;
+  height: 72px;
+  margin: 6px 0 2px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+}
+
+.cyc-spark line,
+.cyc-spark path {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.cyc-spark-line {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.cyc-spark-buy {
+  stroke: var(--up);
+  stroke-dasharray: 4 3;
+}
+
+.cyc-spark-sell {
+  stroke: var(--sell);
+  stroke-dasharray: 4 3;
+}
+
+.cyc-spark-top {
+  stroke: var(--sell);
+  opacity: 0.45;
+}
+
+.cyc-spark-bottom {
+  stroke: var(--up);
+  opacity: 0.45;
+}
+
+.cyc-spark-now {
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+
+.val-table td small {
+  display: block;
+  color: var(--faint);
+  font-size: 10px;
+  white-space: nowrap;
+}

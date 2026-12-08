@@ -12,6 +12,7 @@ import {
   type Time,
 } from "lightweight-charts";
 import { PLAN_COLORS, SMA_FAST, SMA_SLOW } from "@/lib/constants";
+import { barsUntil, CycleBandsPrimitive, type CycleOverlay } from "@/lib/cycle-bands";
 import { smaLine } from "@/lib/sma";
 import type { Candle, ChartTimeframe, CrossAnalysis, TokenPlan } from "@/lib/types";
 
@@ -89,6 +90,7 @@ export function drawPlanChart(
   candles: Candle[],
   cross: CrossAnalysis,
   timeframe: ChartTimeframe,
+  cycle: CycleOverlay | null = null,
 ): PlanChartHandle {
   host.replaceChildren();
   const minMove = Math.pow(10, -token.digits);
@@ -161,7 +163,35 @@ export function drawPlanChart(
     crossMarkers(cross, timeframe),
   );
 
+  // Fases del ciclo de halving. En semanal la vista se corre a la derecha hasta
+  // el final del ciclo proyectado para que se vean las cajas futuras.
+  const axisTimes = candles.map((candle) => candle.time);
+  let ahead = 0;
+  if (cycle && candles.length) {
+    const stepDays = timeframe === "weekly" ? 7 : 1;
+    if (timeframe === "weekly") {
+      const until = cycle.bands.reduce((max, band) => (band.end > max ? band.end : max), "");
+      ahead = barsUntil(candles[candles.length - 1].time, stepDays, until);
+    }
+    candleSeries.attachPrimitive(
+      new CycleBandsPrimitive(axisTimes, cycle, host.clientWidth < 520, stepDays),
+    );
+  }
+
   chart.timeScale().fitContent();
+  if (ahead > 0) {
+    // Después del primer frame (ya con tamaño): la vista llega hasta el final
+    // del ciclo proyectado para que se vean las cajas futuras.
+    const range = { from: -1, to: candles.length - 1 + ahead + 2 };
+    chart.timeScale().setVisibleLogicalRange(range);
+    window.requestAnimationFrame(() => {
+      try {
+        chart.timeScale().setVisibleLogicalRange(range);
+      } catch {
+        return;
+      }
+    });
+  }
 
   return {
     chart,
@@ -171,6 +201,7 @@ export function drawPlanChart(
       const last = nextCandles[nextCandles.length - 1];
       if (!last) return;
       candleSeries.update(last);
+      if (last.time > axisTimes[axisTimes.length - 1]) axisTimes.push(last.time);
       const fast = smaLine(nextCandles, SMA_FAST);
       const slow = smaLine(nextCandles, SMA_SLOW);
       const lastFast = fast[fast.length - 1];

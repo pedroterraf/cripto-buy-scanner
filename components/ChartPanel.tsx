@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DAILY_KLINE_LIMIT, SMA_FAST, SMA_SLOW, WEEKLY_KLINE_LIMIT } from "@/lib/constants";
 import { fetchKlines, mergeCandle, subscribeKlines } from "@/lib/binance";
+import type { CycleOverlay } from "@/lib/cycle-bands";
 import { drawPlanChart, type PlanChartHandle } from "@/lib/draw-chart";
 import { formatMonthYear, formatPrice, formatZoneRange } from "@/lib/format";
 import { crossEvents, smaLine } from "@/lib/sma";
@@ -12,6 +13,8 @@ interface ChartPanelProps {
   row: ScanRow | null;
   desktop: boolean;
   onClose: () => void;
+  /** Fases del ciclo de halving de BTC; null mientras cargan. */
+  cycle: CycleOverlay | null;
 }
 
 function crossLabel(analysis: CrossAnalysis): string {
@@ -25,7 +28,7 @@ function analyze(candles: Candle[]): CrossAnalysis {
   return crossEvents(smaLine(candles, SMA_FAST), smaLine(candles, SMA_SLOW));
 }
 
-export function ChartPanel({ row, desktop, onClose }: ChartPanelProps) {
+export function ChartPanel({ row, desktop, onClose, cycle }: ChartPanelProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<PlanChartHandle | null>(null);
   const [timeframe, setTimeframe] = useState<ChartTimeframe>("weekly");
@@ -35,6 +38,8 @@ export function ChartPanel({ row, desktop, onClose }: ChartPanelProps) {
   const [weekly, setWeekly] = useState<CrossAnalysis | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showCycle, setShowCycle] = useState(true);
+  const overlay = showCycle ? cycle : null;
 
   const ticker = row?.ticker ?? null;
   const symbol = row?.token.symbol ?? null;
@@ -154,7 +159,7 @@ export function ChartPanel({ row, desktop, onClose }: ChartPanelProps) {
       if (cancelled) return;
       handleRef.current?.chart.remove();
       host.replaceChildren();
-      handleRef.current = drawPlanChart(host, token, candles, cross, timeframe);
+      handleRef.current = drawPlanChart(host, token, candles, cross, timeframe, overlay);
     });
 
     return () => {
@@ -163,7 +168,7 @@ export function ChartPanel({ row, desktop, onClose }: ChartPanelProps) {
       handleRef.current = null;
       host.replaceChildren();
     };
-  }, [ticker, timeframe, dataReady, token]);
+  }, [ticker, timeframe, dataReady, token, overlay]);
 
   useEffect(() => {
     const handle = handleRef.current;
@@ -238,6 +243,16 @@ export function ChartPanel({ row, desktop, onClose }: ChartPanelProps) {
           <b>Semanal · confirma</b>
           {weekly ? crossLabel(weekly) : "…"}
         </div>
+        <button
+          type="button"
+          className={`ta-chip cycle-toggle${showCycle ? " active-tf" : ""}`}
+          aria-pressed={showCycle}
+          onClick={() => setShowCycle((value) => !value)}
+          disabled={!cycle}
+        >
+          <b>Ciclo halving</b>
+          {cycle ? (showCycle ? "Visible" : "Oculto") : "Cargando…"}
+        </button>
       </div>
       </div>
       {error ? <p className="chart-error">{error}</p> : null}
