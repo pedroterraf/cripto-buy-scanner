@@ -9,7 +9,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Zonas de compra",
+  title: { default: "Zonas de compra", template: "%s · Zonas de compra" },
   description: "Escáner de zonas de compra semanales para el ciclo 2026–2029. Binance USDT.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
