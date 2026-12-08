@@ -178,6 +178,23 @@ export function drawPlanChart(
     );
   }
 
+  if (ahead > 0) {
+    // El eje de tiempo solo pone fechas donde hay puntos: una serie invisible
+    // con semanas vacías (whitespace) lo estira hasta el final del ciclo
+    // proyectado, a una barra cada 7 días como las cajas futuras.
+    const lastMs = Date.parse(candles[candles.length - 1].time + "T00:00:00Z");
+    const future = Array.from({ length: ahead + 2 }, (_, index) => ({
+      time: new Date(lastMs + (index + 1) * 7 * 86_400_000).toISOString().slice(0, 10) as Time,
+    }));
+    const axisSeries = chart.addSeries(LineSeries, {
+      lastValueVisible: false,
+      priceLineVisible: false,
+      crosshairMarkerVisible: false,
+      visible: false,
+    });
+    axisSeries.setData(future);
+  }
+
   chart.timeScale().fitContent();
   if (ahead > 0) {
     // Después del primer frame (ya con tamaño): la vista llega hasta el final
