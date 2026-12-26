@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from "react";
 import { LiquidityAlertBar } from "@/components/LiquidityAlertBar";
+import { SectionSwitch } from "@/components/SectionSwitch";
 import { fetchSpotPrices } from "@/lib/binance";
 import { DESKTOP_MIN_PX, SCAN_INTERVAL_MS } from "@/lib/constants";
 import { assignRelativeStars, evaluateToken } from "@/lib/evaluate";
@@ -49,7 +50,7 @@ export function useApp(): AppState {
   return value;
 }
 
-function useDesktop(): boolean {
+export function useDesktop(): boolean {
   const [desktop, setDesktop] = useState(false);
   useEffect(() => {
     const media = window.matchMedia(`(min-width: ${DESKTOP_MIN_PX}px)`);
@@ -175,6 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={state}>
       <div className="app">
+        <SectionSwitch current="cripto" />
         {liquidityAlert.alert && pathname !== "/liquidez" ? (
           <LiquidityAlertBar
             alert={liquidityAlert.alert}

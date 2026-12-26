@@ -2469,3 +2469,339 @@ button {
   font-size: 10px;
   white-space: nowrap;
 }
+
+/* Selector Cripto / Acciones */
+
+.section-switch {
+  display: flex;
+  justify-content: center;
+  padding: var(--safe-top) 12px 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--carbon);
+  flex-shrink: 0;
+}
+
+/* El selector ya deja lugar para el notch. */
+.section-switch ~ * {
+  --safe-top: 0px;
+}
+
+.section-switch a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 120px;
+  padding: 0 16px;
+  color: var(--mute);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.section-switch a[aria-current] {
+  color: var(--carbon);
+  background: var(--gold);
+  font-weight: 600;
+}
+
+/* Acciones */
+
+.stk-search {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+
+.stk-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  /* 16px evita el zoom automático de iOS al enfocar. */
+  font-size: 16px;
+}
+
+.stk-search input::placeholder {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.stk-search button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  font-size: 11px;
+}
+
+.stk-search button:disabled {
+  border-color: var(--rule);
+  color: var(--mute);
+  cursor: default;
+}
+
+.stk-sort button {
+  flex: 1 1 auto;
+  padding: 0 8px;
+  letter-spacing: 0.04em;
+}
+
+.stk-pending {
+  margin: 0 0 10px;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.stk-score {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.stk-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.stk-dots i {
+  width: 5px;
+  height: 12px;
+  background: var(--rule);
+}
+
+.stk-dots .stk-dot-pass {
+  background: var(--up);
+}
+
+.stk-dots .stk-dot-fail {
+  background: var(--inv);
+}
+
+.spot small {
+  font-size: 11px;
+}
+
+.stk-draw {
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.stk-draw b {
+  color: var(--ink);
+}
+
+.stk-draw-track {
+  height: 4px;
+  margin-bottom: 6px;
+  background: var(--rule);
+}
+
+.stk-draw-track span {
+  display: block;
+  height: 100%;
+  background: var(--wait);
+}
+
+.stk-verdict {
+  color: var(--ink);
+}
+
+.stk-oportunidad,
+.stk-buena-justa {
+  color: var(--up);
+}
+
+.stk-regular {
+  color: var(--wait);
+}
+
+.stk-floja {
+  color: var(--inv);
+}
+
+.stk-sin-datos {
+  color: var(--mute);
+}
+
+.stk-hint {
+  color: var(--mute);
+}
+
+.stk-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.stk-dossier {
+  width: min(920px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+.stk-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.stk-hero > div:first-child {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.stk-hero h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.stk-price {
+  margin: 8px 0 0;
+  font-size: 24px;
+}
+
+.stk-price small {
+  font-size: 13px;
+}
+
+.stk-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.stk-result strong {
+  color: var(--gold);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.stk-result strong small {
+  font-size: 16px;
+}
+
+.stk-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.stk-facts dt {
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.stk-facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.stk-group {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.stk-group span {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.stk-criteria {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stk-item {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+
+.stk-item small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.stk-item p {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.stk-item strong {
+  max-width: 130px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.stk-is-pass .stk-mark {
+  color: var(--up);
+}
+
+.stk-is-fail .stk-mark {
+  color: var(--inv);
+}
+
+.stk-chart-box {
+  display: flex;
+  height: 520px;
+  border: 1px solid var(--rule);
+}
+
+.stk-table-wrap {
+  max-height: 100%;
+  margin-top: 0;
+  overflow: auto;
+}
+
+.stk-table th:first-child,
+.stk-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--panel);
+}
+
+.stk-table th:first-child {
+  z-index: 2;
+}
+
+.stk-table a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  text-decoration: none;
+}
+
+.stk-guide-label {
+  color: var(--ink);
+}

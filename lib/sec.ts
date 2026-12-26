@@ -1,0 +1,285 @@
+// Solo servidor. Balances oficiales de la SEC (XBRL company facts): se bajan
+// varios MB por empresa y se cachea solo el resumen.
+
+import { unstable_cache } from "next/cache";
+import { FACTS_REVALIDATE_SECONDS } from "@/lib/stocks-config";
+import type { CompanyFacts, DatedValue, ShareCount } from "@/lib/stocks-types";
+
+const DAY_MS = 86_400_000;
+const HEADERS = { "User-Agent": "stock-fundamentals-viewer" };
+
+interface Fact {
+  start?: string;
+  end: string;
+  val: number;
+  filed: string;
+  form: string;
+}
+
+type FactTable = Record<string, { units: Record<string, Fact[]> }>;
+
+/** La empresa no existe o no presenta balances que se puedan leer. */
+export class StockNotFoundError extends Error {}
+
+const TAGS = {
+  revenue: [
+    "Revenues",
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
+    "SalesRevenueNet",
+  ],
+  cost: ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"],
+  gross: ["GrossProfit"],
+  netIncome: ["NetIncomeLoss", "ProfitLoss"],
+  cashFlow: [
+    "NetCashProvidedByUsedInOperatingActivities",
+    "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+  ],
+  capex: [
+    "PaymentsToAcquirePropertyPlantAndEquipment",
+    "PaymentsToAcquireProductiveAssets",
+    "PaymentsToAcquireOtherPropertyPlantAndEquipment",
+  ],
+  equity: [
+    "StockholdersEquity",
+    "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+  ],
+  debt: [
+    "LongTermDebt",
+    "LongTermDebtNoncurrent",
+    "LongTermDebtAndCapitalLeaseObligations",
+    "LongTermNotesPayable",
+  ],
+  shares: ["WeightedAverageNumberOfDilutedSharesOutstanding"],
+} as const;
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+}
+
+function span(fact: Fact): number {
+  return fact.start ? daysBetween(fact.start, fact.end) : 0;
+}
+
+/**
+ * Un dato por período: si se volvió a presentar, vale lo último. Solo 10-K y
+ * 10-Q: la convocatoria a asamblea (DEF 14A) repite cifras anuales y taparía
+ * las del balance.
+ */
+function readTag(table: FactTable, tag: string, unit: string): Fact[] {
+  const periods = new Map<string, Fact>();
+  for (const fact of table[tag]?.units[unit] ?? []) {
+    if (!Number.isFinite(fact.val) || !/^10-[KQ]/.test(fact.form)) continue;
+    const key = (fact.start ?? "") + "|" + fact.end;
+    const known = periods.get(key);
+    if (!known || fact.filed >= known.filed) periods.set(key, fact);
+  }
+  return [...periods.values()].sort((a, b) => a.end.localeCompare(b.end));
+}
+
+const isYear = (days: number) => days >= 350 && days <= 380;
+
+/**
+ * Últimos 12 meses. Si no hay un período de un año que cierre en la última
+ * fecha: año fiscal anterior + acumulado de este año − mismo acumulado del año
+ * pasado.
+ */
+export function trailingYear(facts: Fact[]): DatedValue | null {
+  const flows = facts.filter((fact) => fact.start);
+  const end = flows.at(-1)?.end;
+  if (!end) return null;
+  const latest = flows.filter((fact) => fact.end === end);
+  const direct = latest.find((fact) => isYear(span(fact)));
+  if (direct) return { end, value: direct.val };
+
+  const accumulated = latest.reduce((a, b) => (span(b) > span(a) ? b : a));
+  const year = flows.find(
+    (fact) =>
+      isYear(span(fact)) && Math.abs(daysBetween(fact.end, accumulated.start as string)) <= 7,
+  );
+  const before = flows.find(
+    (fact) =>
+      Math.abs(span(fact) - span(accumulated)) <= 8 &&
+      Math.abs(daysBetween(fact.end, end) - 365) <= 10,
+  );
+  if (!year || !before) return null;
+  return { end, value: year.val + accumulated.val - before.val };
+}
+
+/** Entre los rubros posibles gana el más actualizado; a igual fecha, el primero. */
+function newest<T extends DatedValue>(values: Array<T | null>): T | null {
+  let best: T | null = null;
+  for (const value of values) {
+    if (value && (!best || value.end > best.end)) best = value;
+  }
+  return best;
+}
+
+function ttm(table: FactTable, tags: readonly string[]): DatedValue | null {
+  return newest(tags.map((tag) => trailingYear(readTag(table, tag, "USD"))));
+}
+
+/** Años fiscales de los 10-K, completando con el rubro siguiente si cambió. */
+function fiscalYears(table: FactTable, tags: readonly string[], unit = "USD"): Fact[] {
+  const years = new Map<string, Fact>();
+  for (const tag of tags) {
+    for (const fact of readTag(table, tag, unit)) {
+      if (!fact.form.startsWith("10-K") || !isYear(span(fact)) || years.has(fact.end)) continue;
+      years.set(fact.end, fact);
+    }
+  }
+  return [...years.values()].sort((a, b) => a.end.localeCompare(b.end));
+}
+
+function balances(table: FactTable, tags: readonly string[]): DatedValue[] {
+  const dates = new Map<string, number>();
+  for (const tag of tags) {
+    for (const fact of readTag(table, tag, "USD")) {
+      if (!fact.start && !dates.has(fact.end)) dates.set(fact.end, fact.val);
+    }
+  }
+  return [...dates]
+    .map(([end, value]) => ({ end, value }))
+    .sort((a, b) => a.end.localeCompare(b.end));
+}
+
+function readDebt(table: FactTable, asOf: string): DatedValue | null {
+  const options = TAGS.debt.map((tag) => {
+    const last = readTag(table, tag, "USD").at(-1);
+    if (!last) return null;
+    // "Noncurrent" deja afuera lo que vence este año.
+    const current =
+      tag === "LongTermDebtNoncurrent"
+        ? readTag(table, "LongTermDebtCurrent", "USD").find((fact) => fact.end === last.end)
+        : null;
+    return { end: last.end, value: last.val + (current?.val ?? 0) };
+  });
+  const debt = newest(options);
+  // Un dato viejo no dice nada de la deuda de hoy.
+  return debt && daysBetween(debt.end, asOf) <= 200 ? debt : null;
+}
+
+function readShares(table: FactTable): { now: ShareCount | null; before: ShareCount | null } {
+  const toCount = (fact: Fact): ShareCount => ({
+    end: fact.end,
+    value: fact.val,
+    filed: fact.filed,
+  });
+  const facts = readTag(table, TAGS.shares[0], "shares").filter((fact) => fact.val > 0);
+  const end = facts.at(-1)?.end;
+  if (!end) return { now: null, before: null };
+  const now = facts
+    .filter((fact) => fact.end === end)
+    .reduce((a, b) => (span(b) < span(a) ? b : a));
+  const before = fiscalYears(table, TAGS.shares, "shares").find((fact) => {
+    const age = daysBetween(fact.end, end);
+    return age >= 1640 && age <= 2010;
+  });
+  return { now: toCount(now), before: before ? toCount(before) : null };
+}
+
+export function summarize(
+  table: FactTable,
+  meta: { name: string; industry: string; financial: boolean },
+): CompanyFacts {
+  const netIncomeTtm = ttm(table, TAGS.netIncome);
+  if (!netIncomeTtm) {
+    throw new StockNotFoundError(
+      "No presenta balances trimestrales de EE.UU. (10-K y 10-Q): puede ser un ETF, una empresa extranjera o una que cambió de registro hace poco.",
+    );
+  }
+  const asOf = netIncomeTtm.end;
+  /** Los flujos se comparan entre sí: tienen que ser del mismo cierre. */
+  const same = (value: DatedValue | null) => (value?.end === asOf ? value : null);
+
+  const revenueTtm = same(ttm(table, TAGS.revenue));
+  const costTtm = same(ttm(table, TAGS.cost));
+  const grossProfitTtm =
+    same(ttm(table, TAGS.gross)) ??
+    (revenueTtm && costTtm ? { end: asOf, value: revenueTtm.value - costTtm.value } : null);
+
+  const equityAll = balances(table, TAGS.equity);
+  const equityAt = new Map(equityAll.map((item) => [item.end, item.value]));
+  const incomeYears = fiscalYears(table, TAGS.netIncome);
+  const cashYears = fiscalYears(table, TAGS.cashFlow);
+  const capexAt = new Map(fiscalYears(table, TAGS.capex).map((fact) => [fact.end, fact.val]));
+  const shares = readShares(table);
+
+  /** Si falta el último año fiscal, la serie es vieja: mejor sin dato. */
+  const recent = (years: DatedValue[]) => {
+    const last = years.at(-1);
+    return last && daysBetween(last.end, asOf) <= 400 ? years : [];
+  };
+
+  return {
+    ...meta,
+    asOf,
+    revenueTtm,
+    grossProfitTtm,
+    netIncomeTtm,
+    cashFlowTtm: same(ttm(table, TAGS.cashFlow)),
+    capexTtm: same(ttm(table, TAGS.capex)),
+    equity: equityAll.at(-1) ?? null,
+    longTermDebt: readDebt(table, asOf),
+    shares: shares.now,
+    sharesBefore: shares.before,
+    netIncomeYears: recent(
+      incomeYears.map((fact) => ({ end: fact.end, value: fact.val })),
+    ).slice(-10),
+    freeCashYears: recent(
+      cashYears
+        .filter((fact) => capexAt.has(fact.end))
+        .map((fact) => ({ end: fact.end, value: fact.val - (capexAt.get(fact.end) as number) })),
+    ).slice(-6),
+    roeYears: recent(
+      incomeYears
+        .filter((fact) => (equityAt.get(fact.end) ?? 0) > 0)
+        .map((fact) => ({ end: fact.end, value: fact.val / (equityAt.get(fact.end) as number) })),
+    ).slice(-5),
+  };
+}
+
+async function secJson<T>(url: string, revalidate?: number): Promise<T> {
+  const response = await fetch(url, {
+    headers: HEADERS,
+    ...(revalidate ? { next: { revalidate } } : { cache: "no-store" as const }),
+  });
+  if (response.status === 404) throw new StockNotFoundError("La SEC no tiene balances de esta empresa.");
+  if (!response.ok) throw new Error("SEC " + response.status);
+  return (await response.json()) as T;
+}
+
+async function findCik(ticker: string): Promise<string> {
+  const list = await secJson<Record<string, { cik_str: number; ticker: string }>>(
+    "https://www.sec.gov/files/company_tickers.json",
+    24 * 60 * 60,
+  );
+  const found = Object.values(list).find((item) => item.ticker === ticker);
+  if (!found) throw new StockNotFoundError("No encontré " + ticker + " entre las empresas de la SEC.");
+  return String(found.cik_str).padStart(10, "0");
+}
+
+const cachedFacts = unstable_cache(
+  async (cik: string): Promise<CompanyFacts> => {
+    const [facts, profile] = await Promise.all([
+      secJson<{ entityName: string; facts: Record<string, FactTable> }>(
+        "https://data.sec.gov/api/xbrl/companyfacts/CIK" + cik + ".json",
+      ),
+      secJson<{ name: string; sic: string; sicDescription: string }>(
+        "https://data.sec.gov/submissions/CIK" + cik + ".json",
+      ),
+    ]);
+    const sic = Number(profile.sic);
+    return summarize(facts.facts["us-gaap"] ?? {}, {
+      name: facts.entityName || profile.name,
+      industry: profile.sicDescription ?? "",
+      financial: sic >= 6000 && sic < 6500,
+    });
+  },
+  ["sec-company-facts-v3"],
+  { revalidate: FACTS_REVALIDATE_SECONDS },
+);
+
+export async function fetchCompanyFacts(ticker: string): Promise<CompanyFacts> {
+  return cachedFacts(await findCik(ticker));
+}

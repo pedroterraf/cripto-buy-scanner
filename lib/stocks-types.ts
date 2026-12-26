@@ -1,0 +1,86 @@
+import type { Candle } from "@/lib/types";
+
+/** Un valor con la fecha de cierre del período al que corresponde. */
+export interface DatedValue {
+  end: string;
+  value: number;
+}
+
+/** Cantidad de acciones tal como se presentó: `filed` permite ajustar splits. */
+export interface ShareCount extends DatedValue {
+  filed: string;
+}
+
+/** Lo que se saca de los balances de la SEC, ya resumido. Montos en USD. */
+export interface CompanyFacts {
+  name: string;
+  industry: string;
+  /** Bancos y aseguradoras: deuda, margen bruto y capex no significan lo mismo. */
+  financial: boolean;
+  /** Cierre del último trimestre presentado. */
+  asOf: string;
+  revenueTtm: DatedValue | null;
+  grossProfitTtm: DatedValue | null;
+  netIncomeTtm: DatedValue | null;
+  cashFlowTtm: DatedValue | null;
+  capexTtm: DatedValue | null;
+  equity: DatedValue | null;
+  longTermDebt: DatedValue | null;
+  shares: ShareCount | null;
+  /** Diluidas de unos 5 años atrás. */
+  sharesBefore: ShareCount | null;
+  /** Años fiscales, del más viejo al más nuevo. */
+  netIncomeYears: DatedValue[];
+  freeCashYears: DatedValue[];
+  roeYears: DatedValue[];
+}
+
+export type CriterionStatus = "pass" | "fail" | "unknown" | "na";
+export type CriterionGroup = "calidad" | "precio";
+
+export interface CriterionResult {
+  key: string;
+  status: CriterionStatus;
+  /** Valor medido, listo para mostrar. */
+  value: string;
+  detail: string;
+}
+
+export type StockVerdict =
+  | "oportunidad"
+  | "buena-justa"
+  | "buena-cara"
+  | "regular"
+  | "floja"
+  | "sin-datos";
+
+export interface StockRow {
+  ticker: string;
+  name: string;
+  industry: string;
+  price: number;
+  changePct: number | null;
+  /** Hora de la última operación (ISO). */
+  priceAt: string;
+  ath: number;
+  athDate: string;
+  /** Fracción negativa: −0,42 = 42 % abajo del máximo histórico. */
+  drawdown: number;
+  asOf: string;
+  marketCapM: number | null;
+  pe: number | null;
+  freeCashYield: number | null;
+  treasury10y: number | null;
+  intrinsicValue: number | null;
+  growthUsed: number | null;
+  criteria: CriterionResult[];
+  passed: number;
+  /** Criterios que se pudieron medir. */
+  measured: number;
+  verdict: StockVerdict;
+}
+
+export interface StockCandles {
+  weekly: Candle[];
+  daily: Candle[];
+}

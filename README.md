@@ -4,6 +4,8 @@ App Next.js. Spot Binance USDT contra zonas del semanal 2026–2029. El gráfico
 
 Cuatro pestañas: **Zonas** (escáner), **Proyectos** (fundamentos), **Liquidez** (dólar y balance de la Fed) y **Crash** (cuándo podría explotar la bolsa).
 
+La sección **Acciones** (`/acciones`) va aparte: tiene su layout, sus datos y sus pestañas.
+
 No es asesoramiento financiero.
 
 ## Local
@@ -64,6 +66,22 @@ Toma las señales de "Los bonos avisan, las empresas siguen ganando" y las recal
 | Bonos de hyperscalers | **carga manual** en `lib/crash-config.ts` (no hay serie pública) |
 
 También se recalculan solos el arranque de la divergencia (tasa ↑ con bolsa ↑: mínimo mensual de la tasa AAA de los últimos 24 meses), la correlación spread → beneficios para adelantos de 0 a 12 trimestres y los valores de cada ratio antes de 2000, 2008 y 2022. Umbrales, rezagos y crashes pasados están en `lib/crash-config.ts`.
+
+## Sección Acciones
+
+Mide 10 criterios inspirados en Buffett (8 de calidad, 2 de precio) y la distancia al máximo histórico. No necesita key, salvo la tasa del Tesoro (`FRED_API_KEY`); sin ella ese criterio queda sin dato.
+
+| Dato | Fuente | Caché |
+| --- | --- | --- |
+| Precio | Yahoo Finance (API no oficial) | 1 min |
+| Velas, splits y máximo histórico | Yahoo Finance | 1 h |
+| Balances | SEC, XBRL company facts | 12 h |
+| Tesoro a 10 años | FRED `DGS10` | 6 h |
+
+- La lista, los umbrales y los supuestos del valor estimado están en `lib/stocks-config.ts`; la lectura de balances, en `lib/sec.ts`; las cuentas, en `lib/stocks.ts`.
+- Los balances son de los últimos 12 meses y solo se leen de 10-K y 10-Q. Un dato que falta queda "sin dato": no suma ni resta.
+- Cualquier ticker que presente 10-K se abre en `/acciones/TICKER`. ETFs y empresas extranjeras (20-F) no.
+- La primera carga baja varios MB por empresa y tarda cerca de un minuto; después sale de la caché.
 
 ## Avisos
 
