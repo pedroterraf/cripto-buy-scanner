@@ -5,7 +5,8 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start",
-    "check:ui": "node scripts/ui-check.mjs"
+    "check:ui": "node scripts/ui-check.mjs",
+    "update:facts": "node scripts/update-facts.mjs"
   },
   "dependencies": {
     "lightweight-charts": "^5.2.0",

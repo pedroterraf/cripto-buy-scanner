@@ -82,6 +82,8 @@ Mide 10 criterios inspirados en Buffett (8 de calidad, 2 de precio) y la distanc
 - La lista, los umbrales y los supuestos del valor estimado están en `lib/stocks-config.ts`; la lectura de balances, en `lib/sec.ts`; las cuentas, en `lib/stocks.ts`.
 - Los balances son de los últimos 12 meses y solo se leen de 10-K y 10-Q. Un dato que falta queda "sin dato": no suma ni resta.
 - Cualquier ticker que presente 10-K se abre en `/acciones/TICKER`. ETFs y empresas extranjeras (20-F) no.
+- **En Vercel** la SEC rechaza los pedidos (403). Ahí se usa la copia de `lib/data/sec-facts.json`: hay que correr `npm run update:facts` y commitear después de cada temporada de balances (cada 3 meses) o al sumar una acción a la lista. La fecha del balance se ve en cada ficha. El buscador de otros tickers no anda en producción mientras la SEC rechace.
+- La SEC pide que los servidores se identifiquen con un contacto: se puede cargar en `SEC_USER_AGENT` (por ejemplo `nombre-app contacto@dominio.com`). Sin probar si eso alcanza para Vercel.
 - La primera carga baja varios MB por empresa y tarda cerca de un minuto; después sale de la caché.
 
 ## Avisos
