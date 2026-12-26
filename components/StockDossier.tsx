@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useEscape } from "@/components/AppShell";
 import { StockChart } from "@/components/StockChart";
-import { DrawdownBar, STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
+import { corePassed, DrawdownBar, PriceZones, STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
 import { useStocks } from "@/components/StocksShell";
 import {
   formatMultiple,
@@ -14,7 +14,7 @@ import {
   formatShortDate,
   formatUsdBillions,
 } from "@/lib/format";
-import { CRITERIA, DCF, OPEN_REFRESH_MS } from "@/lib/stocks-config";
+import { CORE_KEYS, CRITERIA, DCF, OPEN_REFRESH_MS } from "@/lib/stocks-config";
 import type { StockRow } from "@/lib/stocks-types";
 
 const GROUPS = [
@@ -64,6 +64,7 @@ function Criteria({ row }: { row: StockRow }) {
               </span>
               <div>
                 <b>{meta.label}</b>
+                {meta.core ? <em className="stk-core">Fundamental</em> : null}
                 <small>{meta.rule}</small>
                 <p>{result.detail}</p>
               </div>
@@ -133,13 +134,17 @@ export function StockDossier({ ticker }: { ticker: string }) {
                   ) : null}
                 </p>
                 <DrawdownBar row={row} />
+                <PriceZones row={row} />
               </div>
               <div className="stk-result">
                 <strong>
-                  {row.passed}
-                  <small> de {row.measured}</small>
+                  {corePassed(row)}
+                  <small> de {CORE_KEYS.length}</small>
                 </strong>
-                <span>criterios cumplidos</span>
+                <span>fundamentales</span>
+                <span>
+                  {row.passed} de {row.measured} criterios en total
+                </span>
                 <Verdict row={row} />
                 {row.measured < row.criteria.length ? (
                   <span>{row.criteria.length - row.measured} sin medir</span>

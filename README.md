@@ -78,6 +78,7 @@ Mide 10 criterios inspirados en Buffett (8 de calidad, 2 de precio) y la distanc
 | Balances | SEC, XBRL company facts | 12 h |
 | Tesoro a 10 años | FRED `DGS10` | 6 h |
 
+- El escáner muestra por defecto las que cumplen los 6 fundamentales del negocio (`core` en `CRITERIA`): ROE, margen bruto, margen neto, deuda, ganancias consistentes y capex. "Compra hasta" es el valor estimado menos 25%.
 - La lista, los umbrales y los supuestos del valor estimado están en `lib/stocks-config.ts`; la lectura de balances, en `lib/sec.ts`; las cuentas, en `lib/stocks.ts`.
 - Los balances son de los últimos 12 meses y solo se leen de 10-K y 10-Q. Un dato que falta queda "sin dato": no suma ni resta.
 - Cualquier ticker que presente 10-K se abre en `/acciones/TICKER`. ETFs y empresas extranjeras (20-F) no.

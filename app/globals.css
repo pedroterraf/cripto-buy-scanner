@@ -2556,6 +2556,18 @@ button {
   letter-spacing: 0.04em;
 }
 
+.stk-sort {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.stk-core {
+  margin-left: 8px;
+  color: var(--gold);
+  font-size: 10px;
+  font-style: normal;
+}
+
 .stk-pending {
   margin: 0 0 10px;
   color: var(--mute);

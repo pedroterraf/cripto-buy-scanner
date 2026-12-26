@@ -5,6 +5,8 @@ const GROUPS = [
   { key: "precio", title: "Precio" },
 ] as const;
 
+const CORE = CRITERIA.filter((item) => item.core).map((item) => item.label.toLowerCase().replace("roe", "ROE"));
+
 /** Ruta /acciones/criterios: qué mide cada criterio y cómo sale el veredicto. */
 export function StocksGuide() {
   return (
@@ -27,6 +29,14 @@ export function StocksGuide() {
             <p>
               Una acción muy por debajo de su máximo no es barata por eso: puede haber caído porque el
               negocio empeoró. Lo interesante es una caída grande con los criterios de calidad intactos.
+            </p>
+          </section>
+          <section>
+            <h2>Los 6 fundamentales</h2>
+            <p>
+              La lista principal muestra las que cumplen los seis: {CORE.join(", ")}. Si falta uno de esos
+              datos, no entra. El precio va aparte: "compra hasta" es el valor estimado menos el margen
+              de seguridad.
             </p>
           </section>
           {GROUPS.map((group) => (

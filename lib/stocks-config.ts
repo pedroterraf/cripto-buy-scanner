@@ -6,6 +6,11 @@ export const WATCHLIST = [
   "ADBE", "CRM", "ORCL", "INTC", "QCOM", "INTU", "NOW", "MA", "PYPL", "KO",
   "PEP", "PG", "COST", "WMT", "HD", "NKE", "DIS", "LULU", "CMG", "JNJ",
   "LLY", "PFE", "CVX",
+  // Salieron de evaluar unas 100 empresas: cumplen los 6 fundamentales (26/12/2026).
+  "ZTS", "AMAT", "LRCX", "PAYC", "KLAC", "FDS", "PAYX", "RMD", "SPGI", "TXN",
+  "MCO", "MTD", "IDXX", "ADP", "FTNT", "CSCO",
+  // 5 de 6: la SEC no trae su deuda de largo plazo, así que ese dato queda sin medir.
+  "ISRG", "MPWR", "MNST", "GRMN", "QLYS",
 ] as const;
 
 /** Umbrales de los criterios. */
@@ -36,6 +41,8 @@ export const FAIR_QUALITY = 0.4;
 
 export interface CriterionMeta {
   key: string;
+  /** Uno de los 6 fundamentales que tiene que cumplir la lista principal. */
+  core?: boolean;
   group: CriterionGroup;
   label: string;
   short: string;
@@ -46,6 +53,7 @@ export interface CriterionMeta {
 export const CRITERIA: CriterionMeta[] = [
   {
     key: "roe",
+    core: true,
     group: "calidad",
     label: "ROE alto",
     short: "ROE",
@@ -62,6 +70,7 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "margen-bruto",
+    core: true,
     group: "calidad",
     label: "Margen bruto",
     short: "M. bruto",
@@ -70,6 +79,7 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "margen-neto",
+    core: true,
     group: "calidad",
     label: "Margen neto",
     short: "M. neto",
@@ -78,6 +88,7 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "deuda",
+    core: true,
     group: "calidad",
     label: "Deuda pagable",
     short: "Deuda",
@@ -86,6 +97,7 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "consistencia",
+    core: true,
     group: "calidad",
     label: "Ganancias consistentes",
     short: "Consist.",
@@ -94,6 +106,7 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "capex",
+    core: true,
     group: "calidad",
     label: "Poca inversión obligada",
     short: "Capex",
@@ -125,6 +138,9 @@ export const CRITERIA: CriterionMeta[] = [
     why: "Comprar un dólar por 75 centavos deja lugar para equivocarse en la cuenta.",
   },
 ];
+
+/** Los 6 fundamentales del negocio. El precio se mira aparte, con la zona de compra. */
+export const CORE_KEYS = CRITERIA.filter((item) => item.core).map((item) => item.key);
 
 export const VERDICT_LABEL: Record<StockVerdict, string> = {
   oportunidad: "Buena y barata",

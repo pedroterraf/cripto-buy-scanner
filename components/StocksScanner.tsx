@@ -5,18 +5,23 @@ import { useEffect, useMemo, useState } from "react";
 import { useDesktop, useEscape } from "@/components/AppShell";
 import { MobileSheet } from "@/components/MobileSheet";
 import { StockChart } from "@/components/StockChart";
-import { CriteriaDots, DrawdownBar, TickerSearch, Verdict } from "@/components/StockParts";
+import {
+  corePassed,
+  CriteriaDots,
+  DrawdownBar,
+  meetsCore,
+  PriceZones,
+  TickerSearch,
+  Verdict,
+} from "@/components/StockParts";
 import { useStocks } from "@/components/StocksShell";
 import { formatMultiple, formatPct, formatPrice } from "@/lib/format";
-import { DEEP_DRAWDOWN, WATCHLIST } from "@/lib/stocks-config";
+import { CORE_KEYS, DEEP_DRAWDOWN, WATCHLIST } from "@/lib/stocks-config";
 import type { StockRow } from "@/lib/stocks-types";
 
 type SortKey = "caida" | "criterios";
 
 const share = (row: StockRow) => (row.measured ? row.passed / row.measured : 0);
-
-const isGood = (row: StockRow) =>
-  row.verdict === "oportunidad" || row.verdict === "buena-justa" || row.verdict === "buena-cara";
 
 function cardTone(row: StockRow): string {
   if (row.verdict === "oportunidad") return "buy";
@@ -30,6 +35,7 @@ export function StocksScanner() {
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null);
   const [sheetRow, setSheetRow] = useState<StockRow | null>(null);
   const [sort, setSort] = useState<SortKey>("caida");
+  const [coreOnly, setCoreOnly] = useState(true);
   const [deepOnly, setDeepOnly] = useState(false);
 
   const rows = useMemo(
@@ -41,13 +47,13 @@ export function StocksScanner() {
   const listed = useMemo(
     () =>
       rows
-        .filter((row) => !deepOnly || row.drawdown <= DEEP_DRAWDOWN)
+        .filter((row) => (!coreOnly || meetsCore(row)) && (!deepOnly || row.drawdown <= DEEP_DRAWDOWN))
         .sort((a, b) =>
           sort === "caida"
             ? a.drawdown - b.drawdown
             : share(b) - share(a) || b.passed - a.passed || a.drawdown - b.drawdown,
         ),
-    [rows, deepOnly, sort],
+    [rows, coreOnly, deepOnly, sort],
   );
   const selected = rows.find((row) => row.ticker === selectedTicker) ?? null;
 
@@ -101,8 +107,8 @@ export function StocksScanner() {
               </strong>
             </div>
             <div>
-              <span>Buenas</span>
-              <strong>{rows.length ? rows.filter(isGood).length : "—"}</strong>
+              <span>Cumplen 6</span>
+              <strong>{rows.length ? rows.filter(meetsCore).length : "—"}</strong>
             </div>
             <div>
               <span>≥30% abajo</span>
@@ -125,8 +131,11 @@ export function StocksScanner() {
             >
               Más criterios
             </button>
+            <button type="button" aria-pressed={coreOnly} onClick={() => setCoreOnly((on) => !on)}>
+              Cumplen las 6
+            </button>
             <button type="button" aria-pressed={deepOnly} onClick={() => setDeepOnly((on) => !on)}>
-              Solo ≥30% abajo
+              ≥30% abajo
             </button>
           </div>
           <div className="list">
@@ -144,14 +153,14 @@ export function StocksScanner() {
                 <button
                   type="button"
                   className="card-main"
-                  aria-label={`${row.ticker}, ${row.passed} de ${row.measured} criterios, abrir gráfico`}
+                  aria-label={`${row.ticker}, ${corePassed(row)} de ${CORE_KEYS.length} fundamentales, abrir gráfico`}
                   onClick={() => setSelectedTicker(row.ticker)}
                 >
                   <div className="card-top">
                     <span className="ticker">
                       {row.ticker}
                       <span className="stk-score">
-                        {row.passed}/{row.measured}
+                        {corePassed(row)}/{CORE_KEYS.length}
                       </span>
                       <CriteriaDots row={row} />
                     </span>
@@ -170,6 +179,7 @@ export function StocksScanner() {
                     <span>{row.pe != null ? "P/E " + formatMultiple(row.pe) : "Sin ganancia"}</span>
                   </div>
                   <DrawdownBar row={row} />
+                  <PriceZones row={row} />
                 </button>
                 <div className="card-foot">
                   <p className="hint stk-hint">{row.name}</p>
@@ -198,7 +208,7 @@ export function StocksScanner() {
             <StockChart row={selected} />
           ) : (
             <div className="chart-pane empty">
-              Tocá una acción para ver su gráfico, o la i para ver los 10 fundamentales.
+              Tocá una acción para ver su gráfico, o la i para ver sus fundamentales.
             </div>
           )
         ) : null}

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
+import { corePassed, STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
 import { useStocks } from "@/components/StocksShell";
 import { formatMultiple, formatPct } from "@/lib/format";
-import { CRITERIA, WATCHLIST } from "@/lib/stocks-config";
+import { CORE_KEYS, CRITERIA, WATCHLIST } from "@/lib/stocks-config";
 import type { StockRow } from "@/lib/stocks-types";
 
 /** Ruta /acciones/fundamentales: todas contra los 10 criterios. */
@@ -12,7 +12,7 @@ export function StocksTable() {
   const { entries } = useStocks();
   const rows = WATCHLIST.map((ticker) => entries[ticker]?.row)
     .filter((row): row is StockRow => Boolean(row))
-    .sort((a, b) => b.passed - a.passed || a.drawdown - b.drawdown);
+    .sort((a, b) => corePassed(b) - corePassed(a) || b.passed - a.passed || a.drawdown - b.drawdown);
   const pending = WATCHLIST.filter((ticker) => !entries[ticker]).length;
   return (
     <div className="project-view">
@@ -20,7 +20,7 @@ export function StocksTable() {
         <div>
           <h1>Fundamentales</h1>
           <div className="stamp">
-            {pending ? "Faltan " + pending + " de " + WATCHLIST.length : rows.length + " acciones, de más a menos criterios"}
+            {pending ? "Faltan " + pending + " de " + WATCHLIST.length : rows.length + " acciones, de más a menos fundamentales"}
           </div>
         </div>
       </header>
@@ -30,7 +30,8 @@ export function StocksTable() {
             <thead>
               <tr>
                 <th>Acción</th>
-                <th>Cumple</th>
+                <th>Las 6</th>
+                <th>Total</th>
                 <th>Veredicto</th>
                 <th>Desde máx.</th>
                 <th>P/E</th>
@@ -48,6 +49,9 @@ export function StocksTable() {
                     <Link className="val-ticker" href={"/acciones/" + row.ticker} prefetch={false}>
                       {row.ticker}
                     </Link>
+                  </td>
+                  <td>
+                    {corePassed(row)}/{CORE_KEYS.length}
                   </td>
                   <td>
                     {row.passed}/{row.measured}

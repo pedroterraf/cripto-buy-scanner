@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { formatPct, formatShortDate } from "@/lib/format";
-import { VERDICT_LABEL } from "@/lib/stocks-config";
+import { formatPct, formatPrice, formatShortDate } from "@/lib/format";
+import { CORE_KEYS, LIMITS, VERDICT_LABEL } from "@/lib/stocks-config";
 import type { CriterionStatus, StockRow } from "@/lib/stocks-types";
 
 export const STATUS_MARK: Record<CriterionStatus, string> = {
@@ -19,6 +19,39 @@ export const STATUS_TEXT: Record<CriterionStatus, string> = {
   unknown: "sin dato",
   na: "no aplica",
 };
+
+/** Cuántos de los 6 fundamentales cumple. Un dato que falta no cuenta como cumplido. */
+export function corePassed(row: StockRow): number {
+  return row.criteria.filter((item) => item.status === "pass" && CORE_KEYS.includes(item.key)).length;
+}
+
+export const meetsCore = (row: StockRow) => corePassed(row) === CORE_KEYS.length;
+
+/** Precio desde el que hay margen de seguridad; null si no se pudo estimar el valor. */
+export function buyBelow(row: StockRow): number | null {
+  return row.intrinsicValue == null ? null : row.intrinsicValue * (1 - LIMITS.marginOfSafety);
+}
+
+/** Como las zonas de cripto: hasta dónde comprar, valor estimado y máximo. */
+export function PriceZones({ row }: { row: StockRow }) {
+  const buy = buyBelow(row);
+  return (
+    <div className="prices">
+      <span className={"chip" + (buy != null && row.price <= buy ? " active" : "")}>
+        <b>Compra hasta</b>
+        {buy == null ? "Sin dato" : formatPrice(buy, 2)}
+      </span>
+      <span className="chip">
+        <b>Valor estimado</b>
+        {row.intrinsicValue == null ? "Sin dato" : formatPrice(row.intrinsicValue, 2)}
+      </span>
+      <span className="chip">
+        <b>Máximo</b>
+        {formatPrice(row.ath, 2)}
+      </span>
+    </div>
+  );
+}
 
 export function Verdict({ row }: { row: StockRow }) {
   return <b className={"stk-verdict stk-" + row.verdict}>{VERDICT_LABEL[row.verdict]}</b>;
