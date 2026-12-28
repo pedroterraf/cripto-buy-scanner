@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useEscape } from "@/components/AppShell";
 import { StockChart } from "@/components/StockChart";
-import { corePassed, DrawdownBar, PriceZones, STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
+import { corePassed, DrawdownBar, gradeText, PriceZones, STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
 import { useStocks } from "@/components/StocksShell";
 import {
   formatMultiple,
@@ -18,7 +18,8 @@ import { CORE_KEYS, CRITERIA, DCF, OPEN_REFRESH_MS } from "@/lib/stocks-config";
 import type { StockRow } from "@/lib/stocks-types";
 
 const GROUPS = [
-  { key: "calidad", title: "¿Es un buen negocio?" },
+  { key: "clase", title: "Los 6 fundamentales" },
+  { key: "calidad", title: "Segunda opinión: ¿es un buen negocio?" },
   { key: "precio", title: "¿Está a buen precio?" },
 ] as const;
 
@@ -64,7 +65,6 @@ function Criteria({ row }: { row: StockRow }) {
               </span>
               <div>
                 <b>{meta.label}</b>
-                {meta.core ? <em className="stk-core">Fundamental</em> : null}
                 <small>{meta.rule}</small>
                 <p>{result.detail}</p>
               </div>
@@ -77,7 +77,7 @@ function Criteria({ row }: { row: StockRow }) {
   });
 }
 
-/** Ruta /acciones/[ticker]: los 10 criterios con sus números. */
+/** Ruta /acciones/[ticker]: los 6 fundamentales y la segunda opinión, con sus números. */
 export function StockDossier({ ticker }: { ticker: string }) {
   const router = useRouter();
   const { entries, load } = useStocks();
@@ -141,13 +141,13 @@ export function StockDossier({ ticker }: { ticker: string }) {
                   {corePassed(row)}
                   <small> de {CORE_KEYS.length}</small>
                 </strong>
-                <span>fundamentales</span>
+                <span>fundamentales · {gradeText(row)}</span>
                 <span>
-                  {row.passed} de {row.measured} criterios en total
+                  {row.passed} de {row.measured} en la segunda opinión
                 </span>
                 <Verdict row={row} />
-                {row.measured < row.criteria.length ? (
-                  <span>{row.criteria.length - row.measured} sin medir</span>
+                {row.criteria.some((item) => item.status === "unknown" || item.status === "na") ? (
+                  <span>{row.criteria.filter((item) => item.status === "unknown" || item.status === "na").length} sin medir</span>
                 ) : null}
               </div>
             </section>
@@ -157,7 +157,8 @@ export function StockDossier({ ticker }: { ticker: string }) {
               <StockChart row={row} />
             </div>
             <p className="val-note val-source">
-              Balances: SEC (10-K y 10-Q), últimos 12 meses. Precio: Yahoo Finance. El valor estimado
+              Balances: SEC (10-K y 10-Q), últimos 12 meses. Precio: Yahoo Finance.
+              Instituciones y deuda/patrimonio: Finviz. El valor estimado
               descuenta la caja libre a 10 años al {formatPctLevel(DCF.discount * 100, 0)}
               {row.growthUsed != null
                 ? ", creciendo " + formatPctLevel(row.growthUsed * 100, 0) + " por año al principio"

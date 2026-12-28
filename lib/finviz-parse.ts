@@ -1,0 +1,41 @@
+// Participación institucional y deuda/patrimonio, de la ficha pública de Finviz
+// (la misma que se usa en la clase). No importa nada: scripts/update-facts.mjs
+// lo corre directo con Node.
+
+export interface FinvizFacts {
+  /** % de las acciones en manos de fondos e instituciones. */
+  institutional: number | null;
+  debtToEquity: number | null;
+}
+
+const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; stock-fundamentals-viewer)" };
+
+function readCell(html: string, label: string): number | null {
+  const start = html.indexOf(">" + label + "<");
+  if (start < 0) return null;
+  const cell = /<b>(.*?)<\/b>/.exec(html.slice(start, start + 500));
+  const value = Number.parseFloat((cell?.[1] ?? "").replace(/<[^>]*>|,/g, ""));
+  return Number.isFinite(value) ? value : null;
+}
+
+/** Finviz reparte a los fondos entre las clases de acción: hay que sumarlas. */
+const OTHER_CLASS: Record<string, string | undefined> = { GOOGL: "GOOG", GOOG: "GOOGL" };
+
+export async function downloadFinviz(ticker: string, init: RequestInit = {}): Promise<FinvizFacts> {
+  const facts = await downloadPage(ticker, init);
+  const other = OTHER_CLASS[ticker];
+  if (!other || facts.institutional == null) return facts;
+  const rest = (await downloadPage(other, init)).institutional ?? 0;
+  return { ...facts, institutional: Math.round((facts.institutional + rest) * 100) / 100 };
+}
+
+async function downloadPage(ticker: string, init: RequestInit): Promise<FinvizFacts> {
+  const response = await fetch("https://finviz.com/stock?t=" + encodeURIComponent(ticker), {
+    ...init,
+    headers: HEADERS,
+  });
+  if (!response.ok) throw new Error("Finviz " + response.status);
+  const html = await response.text();
+  if (!html.includes(">Inst Own<")) throw new Error("Finviz: la ficha cambió de formato");
+  return { institutional: readCell(html, "Inst Own"), debtToEquity: readCell(html, "Debt/Eq") };
+}

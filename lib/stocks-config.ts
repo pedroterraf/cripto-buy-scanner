@@ -2,19 +2,30 @@ import type { CriterionGroup, StockVerdict } from "@/lib/stocks-types";
 
 /** Lista que se escanea. Cualquier otra que presente balances 10-K se abre con el buscador. */
 export const WATCHLIST = [
-  "NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "AVGO", "AMD", "TSLA", "NFLX",
-  "ADBE", "CRM", "ORCL", "INTC", "QCOM", "INTU", "NOW", "MA", "PYPL", "KO",
-  "PEP", "PG", "COST", "WMT", "HD", "NKE", "DIS", "LULU", "CMG", "JNJ",
-  "LLY", "PFE", "CVX",
-  // Salieron de evaluar unas 100 empresas: cumplen los 6 fundamentales (26/12/2026).
-  "ZTS", "AMAT", "LRCX", "PAYC", "KLAC", "FDS", "PAYX", "RMD", "SPGI", "TXN",
-  "MCO", "MTD", "IDXX", "ADP", "FTNT", "CSCO",
-  // 5 de 6: la SEC no trae su deuda de largo plazo, así que ese dato queda sin medir.
-  "ISRG", "MPWR", "MNST", "GRMN", "QLYS",
+  // Cumplían los 6 al evaluar el S&P 500 y el S&P 400 (28/12/2026).
+  "NVDA", "GOOGL", "AMZN", "AVGO", "META", "MU", "AMD", "PLTR", "COST", "CVX",
+  "ANET", "RTX", "CRWD", "AMAT", "LRCX", "ADI", "COP", "FTNT", "MRVL", "CB",
+  "NEM", "GD", "VLO", "PSX", "MNST", "TRV", "DASH", "EOG", "INTU", "DDOG",
+  "MPWR", "ALL", "TEL", "AME", "KEYS", "A", "COHR", "VEEV", "CBOE", "HIG",
+  "RMD",
+  // Cumplían 5 de 6, valen más de US$ 32 mil M y son buenas en la segunda opinión.
+  "LLY", "MSFT", "MA", "PG", "KO", "NFLX", "PM", "AMGN", "PEP", "QCOM",
+  "UNP", "ISRG", "VRTX", "LMT", "ACN", "MDT", "MPC", "CTAS", "SHW", "ADBE",
+  "CDNS", "FDX", "COR", "GWW", "NXPI", "EW", "CMI", "FAST", "IDXX", "IQV",
+  "YUM", "FIX", "CIEN", "TER", "ODFL",
+  // Conocidas o buenas solo en la segunda opinión: se ven sacando el filtro.
+  "AAPL", "TSLA", "CRM", "ORCL", "INTC", "NOW", "PYPL", "WMT", "HD", "NKE",
+  "DIS", "LULU", "CMG", "JNJ", "PFE", "ZTS", "PAYC", "KLAC", "FDS", "PAYX",
+  "SPGI", "TXN", "MCO", "MTD", "ADP", "CSCO", "GRMN", "QLYS",
 ] as const;
 
 /** Umbrales de los criterios. */
 export const LIMITS = {
+  /** Los 6 de la clase. */
+  marketCapM: 32_000,
+  debtToEquity: 0.6,
+  institutional: 60,
+  /** Los complementarios. */
   roe: 0.15,
   roeYears: 5,
   roeYearsNeeded: 4,
@@ -41,8 +52,6 @@ export const FAIR_QUALITY = 0.4;
 
 export interface CriterionMeta {
   key: string;
-  /** Uno de los 6 fundamentales que tiene que cumplir la lista principal. */
-  core?: boolean;
   group: CriterionGroup;
   label: string;
   short: string;
@@ -52,8 +61,55 @@ export interface CriterionMeta {
 
 export const CRITERIA: CriterionMeta[] = [
   {
+    key: "tamano",
+    group: "clase",
+    label: "Empresa grande",
+    short: "Tamaño",
+    rule: "Capitalización de US$ 32 mil M o más",
+    why: "Una empresa grande y consolidada aguanta mejor una crisis.",
+  },
+  {
+    key: "deuda-patrimonio",
+    group: "clase",
+    label: "Poca deuda",
+    short: "D/E",
+    rule: "Deuda ÷ patrimonio de 0,6 o menos",
+    why: "Que el negocio se sostenga con lo propio y no con plata prestada.",
+  },
+  {
+    key: "institucionales",
+    group: "clase",
+    label: "Fondos adentro",
+    short: "Instit.",
+    rule: "60% o más en manos de instituciones",
+    why: "Si los grandes fondos la tienen, ya pasó el filtro de muchos analistas.",
+  },
+  {
+    key: "ventas",
+    group: "clase",
+    label: "Ventas en alza",
+    short: "Ventas",
+    rule: "Más que hace 5 años y que el promedio de los últimos 3",
+    why: "Sin vender más, tarde o temprano deja de ganar más.",
+  },
+  {
+    key: "ganancia",
+    group: "clase",
+    label: "Ganancia neta en alza",
+    short: "Ganancia",
+    rule: "Positiva, más que hace 5 años y que el promedio de los últimos 3",
+    why: "Vender más solo sirve si queda más plata al final.",
+  },
+  {
+    key: "caja",
+    group: "clase",
+    label: "Caja en alza",
+    short: "Caja",
+    rule: "Más que hace 5 años y que el promedio de los últimos 3",
+    why: "La caja paga deudas, compras y crisis sin pedirle nada a nadie.",
+  },
+  {
     key: "roe",
-    core: true,
     group: "calidad",
     label: "ROE alto",
     short: "ROE",
@@ -70,7 +126,6 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "margen-bruto",
-    core: true,
     group: "calidad",
     label: "Margen bruto",
     short: "M. bruto",
@@ -79,7 +134,6 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "margen-neto",
-    core: true,
     group: "calidad",
     label: "Margen neto",
     short: "M. neto",
@@ -88,7 +142,6 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "deuda",
-    core: true,
     group: "calidad",
     label: "Deuda pagable",
     short: "Deuda",
@@ -97,7 +150,6 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "consistencia",
-    core: true,
     group: "calidad",
     label: "Ganancias consistentes",
     short: "Consist.",
@@ -106,7 +158,6 @@ export const CRITERIA: CriterionMeta[] = [
   },
   {
     key: "capex",
-    core: true,
     group: "calidad",
     label: "Poca inversión obligada",
     short: "Capex",
@@ -139,8 +190,8 @@ export const CRITERIA: CriterionMeta[] = [
   },
 ];
 
-/** Los 6 fundamentales del negocio. El precio se mira aparte, con la zona de compra. */
-export const CORE_KEYS = CRITERIA.filter((item) => item.core).map((item) => item.key);
+/** Los 6 fundamentales de la clase. Los otros 10 son una segunda opinión y definen el veredicto. */
+export const CORE_KEYS = CRITERIA.filter((item) => item.group === "clase").map((item) => item.key);
 
 export const VERDICT_LABEL: Record<StockVerdict, string> = {
   oportunidad: "Buena y barata",

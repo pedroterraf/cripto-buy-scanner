@@ -1,9 +1,12 @@
 // Solo servidor. Junta precio y balances y mide los criterios estilo Buffett.
 
 import { formatMultiple, formatPctLevel, formatPrice, formatUsdMillions } from "@/lib/format";
+import { fetchFinviz } from "@/lib/finviz";
+import type { FinvizFacts } from "@/lib/finviz-parse";
 import { fetchFredSeries } from "@/lib/fred";
 import { fetchCompanyFacts } from "@/lib/sec";
 import {
+  CORE_KEYS,
   CRITERIA,
   DCF,
   FAIR_QUALITY,
@@ -19,6 +22,7 @@ import type {
   StockRow,
   StockVerdict,
 } from "@/lib/stocks-types";
+import { trendOf } from "@/lib/stocks-trend";
 import { fetchQuote, fetchWeekly, type Split } from "@/lib/yahoo";
 
 const pct = (value: number, digits = 1) => formatPctLevel(value * 100, digits);
@@ -36,6 +40,20 @@ const check = (ok: boolean, value: string, detail: string): Measure => ({
   value,
   detail,
 });
+
+function rising(years: DatedValue[], now: DatedValue | null, mustBePositive = false): Measure {
+  const trend = trendOf(years, now);
+  if (!trend) return unknown("No hay 5 años de datos para comparar.");
+  const { latest, before } = trend;
+  const ok = trend.rising && (!mustBePositive || latest.value > 0);
+  const change = before.value > 0 && latest.value > 0 ? latest.value / before.value - 1 : null;
+  return check(
+    ok,
+    change == null ? (ok ? "Sube" : latest.value <= 0 ? "Pierde plata" : "No sube") : (change > 0 ? "+" : "") + pct(change, 0),
+    "De " + money(before.value) + " en " + before.end.slice(0, 4) + " a " + money(latest.value) + " ahora." +
+      (!ok && change != null && change > 0 ? " Pero en los últimos años dejó de crecer." : ""),
+  );
+}
 
 /** Lleva una cantidad de acciones a la base de hoy según los splits posteriores. */
 function adjustShares(count: ShareCount | null, splits: Split[]): number | null {
@@ -69,6 +87,7 @@ interface Market {
   price: number;
   splits: Split[];
   treasury10y: number | null;
+  finviz: FinvizFacts;
 }
 
 export function evaluateStock(facts: CompanyFacts, market: Market) {
@@ -89,6 +108,28 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
   const freeCashYield = freeCash != null && marketCap ? freeCash / marketCap : null;
 
   const measures: Record<string, () => Measure> = {
+    tamano: () => {
+      if (marketCap == null) return unknown("Falta la cantidad de acciones.");
+      return check(marketCap / 1e6 >= LIMITS.marketCapM, money(marketCap), "Precio por cantidad de acciones.");
+    },
+    "deuda-patrimonio": () => {
+      if (equity != null && equity <= 0) return check(false, "Patrimonio negativo", "Debe más de lo que tiene.");
+      const ratio = (value: number, detail: string) =>
+        check(value <= LIMITS.debtToEquity, value.toLocaleString("es-AR", { maximumFractionDigits: 2 }), detail);
+      if (market.finviz.debtToEquity != null) return ratio(market.finviz.debtToEquity, "Deuda total sobre patrimonio, según Finviz.");
+      if (equity != null && facts.longTermDebt) {
+        return ratio(facts.longTermDebt.value / equity, "Deuda de largo plazo sobre patrimonio, según la SEC.");
+      }
+      return unknown("No encontré la deuda.");
+    },
+    institucionales: () => {
+      const held = market.finviz.institutional;
+      if (held == null) return unknown("No pude leer cuánto tienen las instituciones.");
+      return check(held >= LIMITS.institutional, formatPctLevel(held, 0), "Parte de las acciones en manos de fondos, según Finviz.");
+    },
+    ventas: () => rising(facts.revenueYears, facts.revenueTtm),
+    ganancia: () => rising(facts.netIncomeYears, facts.netIncomeTtm, true),
+    caja: () => rising(facts.cash, null),
     roe: () => {
       if (income == null || equity == null) return unknown("Falta la ganancia o el patrimonio.");
       if (equity <= 0) return unknown("Patrimonio negativo: el ROE no tiene sentido.");
@@ -111,7 +152,18 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
     "margen-bruto": () => {
       if (facts.financial) return notApplicable;
       const gross = facts.grossProfitTtm?.value;
-      if (gross == null || !revenue) return unknown("No informa el costo de ventas por separado.");
+      if (gross == null || !revenue) {
+        // El margen bruto nunca es menor que el operativo: si ese ya alcanza, cumple.
+        const operating = facts.operatingIncomeTtm?.value;
+        if (operating != null && revenue && operating / revenue >= LIMITS.grossMargin) {
+          return check(
+            true,
+            "Más de " + pct(operating / revenue, 0),
+            "No informa el costo de ventas, pero el margen operativo ya da eso y el bruto no puede ser menor.",
+          );
+        }
+        return unknown("No informa el costo de ventas por separado.");
+      }
       return check(
         gross / revenue >= LIMITS.grossMargin,
         pct(gross / revenue),
@@ -129,7 +181,18 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
     deuda: () => {
       if (facts.financial) return notApplicable;
       const debt = facts.longTermDebt;
-      if (!debt) return unknown("No encontré deuda de largo plazo en el balance: puede que no tenga.");
+      if (!debt) {
+        // La deuda nunca supera al pasivo total: si ese ya se paga a tiempo, cumple.
+        const owed = facts.liabilities?.value;
+        if (owed != null && income != null && income > 0 && owed / income <= LIMITS.debtYears) {
+          return check(
+            true,
+            "Menos de " + (owed / income).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " años",
+            "No informa deuda de largo plazo. Todo lo que debe, " + money(owed) + ", ya entra en ese plazo.",
+          );
+        }
+        return unknown("No encontré deuda de largo plazo en el balance: puede que no tenga.");
+      }
       if (income == null) return unknown("Falta la ganancia.");
       if (income <= 0) return check(false, "Pierde plata", "Debe " + money(debt.value) + " y no tiene ganancia.");
       const years = debt.value / income;
@@ -197,10 +260,11 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
   };
 
   const criteria: CriterionResult[] = CRITERIA.map(({ key }) => ({ key, ...measures[key]() }));
+  const extra = criteria.filter((item) => !CORE_KEYS.includes(item.key));
   return {
     criteria,
-    passed: criteria.filter((item) => item.status === "pass").length,
-    measured: criteria.filter((item) => item.status === "pass" || item.status === "fail").length,
+    passed: extra.filter((item) => item.status === "pass").length,
+    measured: extra.filter((item) => item.status === "pass" || item.status === "fail").length,
     verdict: verdictOf(criteria),
     marketCapM: marketCap == null ? null : marketCap / 1e6,
     pe: marketCap && income && income > 0 ? marketCap / income : null,
@@ -235,11 +299,12 @@ async function fetchTreasury10y(): Promise<number | null> {
 }
 
 export async function buildStock(ticker: string): Promise<StockRow> {
-  const [facts, quote, weekly, treasury10y] = await Promise.all([
+  const [facts, quote, weekly, treasury10y, finviz] = await Promise.all([
     fetchCompanyFacts(ticker),
     fetchQuote(ticker),
     fetchWeekly(ticker),
     fetchTreasury10y(),
+    fetchFinviz(ticker),
   ]);
   let ath = quote.dayHigh;
   let athDate = quote.at.slice(0, 10);
@@ -261,7 +326,7 @@ export async function buildStock(ticker: string): Promise<StockRow> {
     drawdown: quote.price / ath - 1,
     asOf: facts.asOf,
     treasury10y,
-    ...evaluateStock(facts, { price: quote.price, splits: weekly.splits, treasury10y }),
+    ...evaluateStock(facts, { price: quote.price, splits: weekly.splits, treasury10y, finviz }),
   };
 }
 

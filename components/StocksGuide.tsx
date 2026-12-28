@@ -1,11 +1,10 @@
 import { CRITERIA, DCF, LIMITS } from "@/lib/stocks-config";
 
 const GROUPS = [
-  { key: "calidad", title: "Calidad del negocio" },
-  { key: "precio", title: "Precio" },
+  { key: "clase", title: "Los 6 fundamentales" },
+  { key: "calidad", title: "Segunda opinión: calidad" },
+  { key: "precio", title: "Segunda opinión: precio" },
 ] as const;
-
-const CORE = CRITERIA.filter((item) => item.core).map((item) => item.label.toLowerCase().replace("roe", "ROE"));
 
 /** Ruta /acciones/criterios: qué mide cada criterio y cómo sale el veredicto. */
 export function StocksGuide() {
@@ -14,7 +13,7 @@ export function StocksGuide() {
       <header className="topbar">
         <div>
           <h1>Criterios</h1>
-          <div className="stamp">Inspirados en Warren Buffett</div>
+          <div className="stamp">Los 6 de la clase y una segunda opinión</div>
         </div>
       </header>
       <div className="thesis">
@@ -22,21 +21,17 @@ export function StocksGuide() {
           <section>
             <h2>Cómo leerlo</h2>
             <p>
-              Buffett no publicó una lista con números exactos. Estos 10 criterios resumen lo que repite
-              en sus cartas y los umbrales que se suelen usar para medirlo. Ocho dicen si el negocio es
-              bueno; dos, si el precio acompaña.
+              La lista se arma con los 6 fundamentales de la clase. Si cumple los 6 es excelente; con 5, buena.
+              Un dato que falta no cuenta como cumplido.
+            </p>
+            <p>
+              Los otros 10 criterios son una segunda opinión, inspirada en las cartas de Buffett: ocho
+              miran la calidad del negocio y dos el precio. De ahí salen el veredicto y la zona de
+              compra, y qué empresas de 5 entraron a la lista. Las que cumplen los 6 entraron todas.
             </p>
             <p>
               Una acción muy por debajo de su máximo no es barata por eso: puede haber caído porque el
-              negocio empeoró. Lo interesante es una caída grande con los criterios de calidad intactos.
-            </p>
-          </section>
-          <section>
-            <h2>Los 6 fundamentales</h2>
-            <p>
-              La lista principal muestra las que cumplen los seis: {CORE.join(", ")}. Si falta uno de esos
-              datos, no entra. El precio va aparte: "compra hasta" es el valor estimado menos el margen
-              de seguridad.
+              negocio empeoró. Lo interesante es una caída grande con los 6 intactos.
             </p>
           </section>
           {GROUPS.map((group) => (
@@ -76,12 +71,28 @@ export function StocksGuide() {
                 invertir. No mira hacia adelante.
               </li>
               <li>
+                En negocios de ciclos, como memorias, petróleo o refinerías, el último año puede ser un pico: el
+                valor estimado sale inflado y parecen más baratas de lo que son.
+              </li>
+              <li>
                 El margen de seguridad pedido es {LIMITS.marginOfSafety * 100}%. La caja libre no descuenta
                 lo que se paga en acciones a empleados.
               </li>
               <li>
                 En bancos y aseguradoras varios criterios no aplican. ETFs y empresas extranjeras que no
                 presentan 10-K no se pueden analizar.
+              </li>
+              <li>
+                Ventas y ganancia comparan los últimos 12 meses con los cierres anteriores; la caja, el último
+                balance. La caja suma las inversiones de corto plazo. En la clase se mira a ojo en las barras:
+                la regla de los 5 y los 3 años es la forma de medirlo acá.
+              </li>
+              <li>
+                Las instituciones y la deuda/patrimonio salen de Finviz y se renuevan junto con los balances.
+              </li>
+              <li>
+                Si una empresa no informa su deuda o su margen bruto en la SEC, se usa un límite seguro: todo lo que
+                debe o el margen operativo. Solo sirve para aprobar, nunca para reprobar.
               </li>
               <li>Si falta un dato se muestra como sin dato y no suma ni resta.</li>
               <li>No es asesoramiento financiero.</li>

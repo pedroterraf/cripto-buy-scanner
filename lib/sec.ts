@@ -23,7 +23,7 @@ const saved = snapshot.companies as unknown as Record<string, CompanyFacts | und
 const BLOCK_MS = 60 * 60 * 1000;
 let blockedUntil = 0;
 
-const cachedFacts = unstable_cache(downloadFacts, ["sec-company-facts-v4"], {
+const cachedFacts = unstable_cache(downloadFacts, ["sec-company-facts-v7"], {
   revalidate: FACTS_REVALIDATE_SECONDS,
 });
 

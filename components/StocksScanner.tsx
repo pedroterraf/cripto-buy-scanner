@@ -9,8 +9,10 @@ import {
   corePassed,
   CriteriaDots,
   DrawdownBar,
+  isBargain,
   meetsCore,
   PriceZones,
+  sizeText,
   TickerSearch,
   Verdict,
 } from "@/components/StockParts";
@@ -24,8 +26,7 @@ type SortKey = "caida" | "criterios";
 const share = (row: StockRow) => (row.measured ? row.passed / row.measured : 0);
 
 function cardTone(row: StockRow): string {
-  if (row.verdict === "oportunidad") return "buy";
-  return row.verdict === "floja" ? "dead" : "wait";
+  return isBargain(row) ? "buy" : "wait";
 }
 
 /** Ruta /acciones: calidad del negocio y distancia al máximo histórico. */
@@ -35,8 +36,9 @@ export function StocksScanner() {
   const [selectedTicker, setSelectedTicker] = useState<string | null>(null);
   const [sheetRow, setSheetRow] = useState<StockRow | null>(null);
   const [sort, setSort] = useState<SortKey>("caida");
-  const [coreOnly, setCoreOnly] = useState(true);
+  const [level, setLevel] = useState<0 | 5 | 6>(6);
   const [deepOnly, setDeepOnly] = useState(false);
+  const [cheapOnly, setCheapOnly] = useState(false);
 
   const rows = useMemo(
     () => WATCHLIST.map((ticker) => entries[ticker]?.row).filter((row): row is StockRow => Boolean(row)),
@@ -47,13 +49,18 @@ export function StocksScanner() {
   const listed = useMemo(
     () =>
       rows
-        .filter((row) => (!coreOnly || meetsCore(row)) && (!deepOnly || row.drawdown <= DEEP_DRAWDOWN))
+        .filter(
+          (row) =>
+            corePassed(row) >= level &&
+            (!deepOnly || row.drawdown <= DEEP_DRAWDOWN) &&
+            (!cheapOnly || isBargain(row)),
+        )
         .sort((a, b) =>
           sort === "caida"
             ? a.drawdown - b.drawdown
-            : share(b) - share(a) || b.passed - a.passed || a.drawdown - b.drawdown,
+            : corePassed(b) - corePassed(a) || share(b) - share(a) || a.drawdown - b.drawdown,
         ),
-    [rows, coreOnly, deepOnly, sort],
+    [rows, level, deepOnly, cheapOnly, sort],
   );
   const selected = rows.find((row) => row.ticker === selectedTicker) ?? null;
 
@@ -65,7 +72,6 @@ export function StocksScanner() {
   const close = () => setSelectedTicker(null);
   useEscape(close);
 
-  const deep = rows.filter((row) => row.drawdown <= DEEP_DRAWDOWN);
   const lastPrice = rows.reduce((max, row) => (row.priceAt > max ? row.priceAt : max), "");
   const stamp = lastPrice
     ? "Yahoo · último precio " +
@@ -103,7 +109,7 @@ export function StocksScanner() {
             <div>
               <span>Baratas</span>
               <strong className="buy-count">
-                {rows.length ? rows.filter((row) => row.verdict === "oportunidad").length : "—"}
+                {rows.length ? rows.filter((row) => corePassed(row) >= 5 && isBargain(row)).length : "—"}
               </strong>
             </div>
             <div>
@@ -111,8 +117,8 @@ export function StocksScanner() {
               <strong>{rows.length ? rows.filter(meetsCore).length : "—"}</strong>
             </div>
             <div>
-              <span>≥30% abajo</span>
-              <strong>{rows.length ? deep.length : "—"}</strong>
+              <span>Cumplen 5</span>
+              <strong>{rows.length ? rows.filter((row) => corePassed(row) === 5).length : "—"}</strong>
             </div>
             <div>
               <span>Total</span>
@@ -131,11 +137,17 @@ export function StocksScanner() {
             >
               Más criterios
             </button>
-            <button type="button" aria-pressed={coreOnly} onClick={() => setCoreOnly((on) => !on)}>
-              Cumplen las 6
+            <button type="button" aria-pressed={level === 6} onClick={() => setLevel(level === 6 ? 0 : 6)}>
+              6 de 6
+            </button>
+            <button type="button" aria-pressed={level === 5} onClick={() => setLevel(level === 5 ? 0 : 5)}>
+              5 o más
             </button>
             <button type="button" aria-pressed={deepOnly} onClick={() => setDeepOnly((on) => !on)}>
               ≥30% abajo
+            </button>
+            <button type="button" aria-pressed={cheapOnly} onClick={() => setCheapOnly((on) => !on)}>
+              Buena y barata
             </button>
           </div>
           <div className="list">
@@ -182,7 +194,7 @@ export function StocksScanner() {
                   <PriceZones row={row} />
                 </button>
                 <div className="card-foot">
-                  <p className="hint stk-hint">{row.name}</p>
+                  <p className="hint stk-hint">{row.name} · {sizeText(row)}</p>
                   <Link
                     className="dossier-btn stk-info"
                     href={"/acciones/" + row.ticker}

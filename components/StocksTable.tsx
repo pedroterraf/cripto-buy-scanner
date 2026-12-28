@@ -7,7 +7,7 @@ import { formatMultiple, formatPct } from "@/lib/format";
 import { CORE_KEYS, CRITERIA, WATCHLIST } from "@/lib/stocks-config";
 import type { StockRow } from "@/lib/stocks-types";
 
-/** Ruta /acciones/fundamentales: todas contra los 10 criterios. */
+/** Ruta /acciones/fundamentales: todas contra los 6 fundamentales y la segunda opinión. */
 export function StocksTable() {
   const { entries } = useStocks();
   const rows = WATCHLIST.map((ticker) => entries[ticker]?.row)
@@ -31,7 +31,7 @@ export function StocksTable() {
               <tr>
                 <th>Acción</th>
                 <th>Las 6</th>
-                <th>Total</th>
+                <th>2ª opinión</th>
                 <th>Veredicto</th>
                 <th>Desde máx.</th>
                 <th>P/E</th>

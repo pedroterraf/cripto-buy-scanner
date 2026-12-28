@@ -4,6 +4,8 @@
 import type { CompanyFacts, DatedValue, ShareCount } from "@/lib/stocks-types";
 
 const DAY_MS = 86_400_000;
+/** Más viejo que esto, el balance no describe a la empresa de hoy. */
+const MAX_AGE_DAYS = 400;
 /** La SEC pide que los servidores se identifiquen con un contacto. */
 const HEADERS = { "User-Agent": process.env.SEC_USER_AGENT || "stock-fundamentals-viewer" };
 
@@ -29,6 +31,7 @@ const TAGS = {
   ],
   cost: ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"],
   gross: ["GrossProfit"],
+  operatingIncome: ["OperatingIncomeLoss"],
   netIncome: ["NetIncomeLoss", "ProfitLoss"],
   cashFlow: [
     "NetCashProvidedByUsedInOperatingActivities",
@@ -37,6 +40,8 @@ const TAGS = {
   capex: [
     "PaymentsToAcquirePropertyPlantAndEquipment",
     "PaymentsToAcquireProductiveAssets",
+    // Petroleras: va antes que "Other", que en ellas es solo una parte chica.
+    "PaymentsToAcquireOilAndGasPropertyAndEquipment",
     "PaymentsToAcquireOtherPropertyPlantAndEquipment",
   ],
   equity: [
@@ -48,6 +53,20 @@ const TAGS = {
     "LongTermDebtNoncurrent",
     "LongTermDebtAndCapitalLeaseObligations",
     "LongTermNotesPayable",
+  ],
+  assets: ["Assets"],
+  cash: [
+    "CashAndCashEquivalentsAtCarryingValue",
+    "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+    "CashAndDueFromBanks",
+  ],
+  shortInvestments: [
+    "ShortTermInvestments",
+    "MarketableSecuritiesCurrent",
+    "DebtSecuritiesCurrent",
+    "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "AvailableForSaleSecuritiesCurrent",
+    "OtherShortTermInvestments",
   ],
   shares: ["WeightedAverageNumberOfDilutedSharesOutstanding"],
 } as const;
@@ -142,6 +161,26 @@ function balances(table: FactTable, tags: readonly string[]): DatedValue[] {
     .sort((a, b) => a.end.localeCompare(b.end));
 }
 
+/** "Cash on hand": caja más inversiones que vencen en el año. */
+function readCash(table: FactTable, yearEnds: string[], asOf: string): DatedValue[] {
+  const joined = new Map(
+    balances(table, ["CashCashEquivalentsAndShortTermInvestments"]).map((item) => [item.end, item.value]),
+  );
+  const base = new Map(balances(table, TAGS.cash).map((item) => [item.end, item.value]));
+  // Cada empresa usa un rubro u otro, y a veces dos para lo mismo: vale el mayor.
+  const investments = new Map<string, number>();
+  for (const tag of TAGS.shortInvestments) {
+    for (const { end, value } of balances(table, [tag])) {
+      investments.set(end, Math.max(value, investments.get(end) ?? 0));
+    }
+  }
+  return [...new Set([...yearEnds, asOf])].sort().flatMap((end) => {
+    const cash = base.get(end);
+    const value = Math.max(joined.get(end) ?? 0, cash == null ? 0 : cash + (investments.get(end) ?? 0));
+    return value > 0 ? [{ end, value }] : [];
+  });
+}
+
 function readDebt(table: FactTable, asOf: string): DatedValue | null {
   const options = TAGS.debt.map((tag) => {
     const last = readTag(table, tag, "USD").at(-1);
@@ -188,6 +227,9 @@ export function summarize(
     );
   }
   const asOf = netIncomeTtm.end;
+  if (daysBetween(asOf, new Date().toISOString()) > MAX_AGE_DAYS) {
+    throw new StockNotFoundError("El último balance que pude leer es de " + asOf + ": es muy viejo para evaluarla.");
+  }
   /** Los flujos se comparan entre sí: tienen que ser del mismo cierre. */
   const same = (value: DatedValue | null) => (value?.end === asOf ? value : null);
 
@@ -199,6 +241,8 @@ export function summarize(
 
   const equityAll = balances(table, TAGS.equity);
   const equityAt = new Map(equityAll.map((item) => [item.end, item.value]));
+  const equityNow = equityAll.at(-1) ?? null;
+  const assets = balances(table, TAGS.assets).find((item) => item.end === equityNow?.end);
   const incomeYears = fiscalYears(table, TAGS.netIncome);
   const cashYears = fiscalYears(table, TAGS.cashFlow);
   const capexAt = new Map(fiscalYears(table, TAGS.capex).map((fact) => [fact.end, fact.val]));
@@ -215,13 +259,20 @@ export function summarize(
     asOf,
     revenueTtm,
     grossProfitTtm,
+    operatingIncomeTtm: same(ttm(table, TAGS.operatingIncome)),
     netIncomeTtm,
     cashFlowTtm: same(ttm(table, TAGS.cashFlow)),
     capexTtm: same(ttm(table, TAGS.capex)),
-    equity: equityAll.at(-1) ?? null,
+    equity: equityNow,
     longTermDebt: readDebt(table, asOf),
+    liabilities:
+      assets && equityNow ? { end: assets.end, value: assets.value - equityNow.value } : null,
     shares: shares.now,
     sharesBefore: shares.before,
+    revenueYears: recent(
+      fiscalYears(table, TAGS.revenue).map((fact) => ({ end: fact.end, value: fact.val })),
+    ).slice(-10),
+    cash: readCash(table, incomeYears.slice(-10).map((fact) => fact.end), asOf),
     netIncomeYears: recent(
       incomeYears.map((fact) => ({ end: fact.end, value: fact.val })),
     ).slice(-10),

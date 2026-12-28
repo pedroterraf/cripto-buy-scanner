@@ -69,20 +69,23 @@ También se recalculan solos el arranque de la divergencia (tasa ↑ con bolsa �
 
 ## Sección Acciones
 
-Mide 10 criterios inspirados en Buffett (8 de calidad, 2 de precio) y la distancia al máximo histórico. No necesita key, salvo la tasa del Tesoro (`FRED_API_KEY`); sin ella ese criterio queda sin dato.
+Arma la lista con 6 fundamentales y agrega una segunda opinión de 10 criterios (8 de calidad, 2 de precio) y la distancia al máximo histórico. No necesita key, salvo la tasa del Tesoro (`FRED_API_KEY`); sin ella ese criterio queda sin dato.
 
 | Dato | Fuente | Caché |
 | --- | --- | --- |
 | Precio | Yahoo Finance (API no oficial) | 1 min |
 | Velas, splits y máximo histórico | Yahoo Finance | 1 h |
 | Balances | SEC, XBRL company facts | 12 h |
+| Instituciones y deuda/patrimonio | Finviz (ficha pública) | copia en `lib/data/finviz.json`; 1 día fuera de la lista |
 | Tesoro a 10 años | FRED `DGS10` | 6 h |
 
-- El escáner muestra por defecto las que cumplen los 6 fundamentales del negocio (`core` en `CRITERIA`): ROE, margen bruto, margen neto, deuda, ganancias consistentes y capex. "Compra hasta" es el valor estimado menos 25%.
+- Los 6 fundamentales (grupo `clase` en `CRITERIA`): capitalización ≥ US$ 32 mil M, deuda/patrimonio ≤ 0,6, instituciones ≥ 60%, y ventas, ganancia neta y caja en alza. 6 de 6 es excelente; 5 de 6, buena.
+- "En alza" es más que hace 5 años y más que el promedio de los 3 cierres previos (`lib/stocks-trend.ts`).
+- La lista salió de evaluar todo el S&P 500 y el S&P 400 el 28/12/2026. "Compra hasta" es el valor estimado menos 25%.
 - La lista, los umbrales y los supuestos del valor estimado están en `lib/stocks-config.ts`; la lectura de balances, en `lib/sec.ts`; las cuentas, en `lib/stocks.ts`.
 - Los balances son de los últimos 12 meses y solo se leen de 10-K y 10-Q. Un dato que falta queda "sin dato": no suma ni resta.
 - Cualquier ticker que presente 10-K se abre en `/acciones/TICKER`. ETFs y empresas extranjeras (20-F) no.
-- **En Vercel** la SEC rechaza los pedidos (403). Ahí se usa la copia de `lib/data/sec-facts.json`: hay que correr `npm run update:facts` y commitear después de cada temporada de balances (cada 3 meses) o al sumar una acción a la lista. La fecha del balance se ve en cada ficha. El buscador de otros tickers no anda en producción mientras la SEC rechace.
+- **En Vercel** la SEC rechaza los pedidos (403). Ahí se usa la copia de `lib/data/sec-facts.json`. Hay que correr `npm run update:facts` y commitear después de cada temporada de balances (cada 3 meses) o al sumar una acción a la lista. La fecha del balance se ve en cada ficha. El buscador de otros tickers no anda en producción mientras la SEC rechace.
 - La SEC pide que los servidores se identifiquen con un contacto: se puede cargar en `SEC_USER_AGENT` (por ejemplo `nombre-app contacto@dominio.com`). Sin probar si eso alcanza para Vercel.
 - La primera carga baja varios MB por empresa y tarda cerca de un minuto; después sale de la caché.
 

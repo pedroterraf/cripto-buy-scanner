@@ -21,22 +21,29 @@ export interface CompanyFacts {
   asOf: string;
   revenueTtm: DatedValue | null;
   grossProfitTtm: DatedValue | null;
+  /** Piso del margen bruto cuando la empresa no informa el costo de ventas. */
+  operatingIncomeTtm: DatedValue | null;
   netIncomeTtm: DatedValue | null;
   cashFlowTtm: DatedValue | null;
   capexTtm: DatedValue | null;
   equity: DatedValue | null;
   longTermDebt: DatedValue | null;
+  /** Activo menos patrimonio: todo lo que debe. Techo de la deuda si no la informa. */
+  liabilities: DatedValue | null;
   shares: ShareCount | null;
   /** Diluidas de unos 5 años atrás. */
   sharesBefore: ShareCount | null;
   /** Años fiscales, del más viejo al más nuevo. */
+  revenueYears: DatedValue[];
   netIncomeYears: DatedValue[];
+  /** Caja más inversiones de corto plazo: cierres de año y, al final, el último balance. */
+  cash: DatedValue[];
   freeCashYears: DatedValue[];
   roeYears: DatedValue[];
 }
 
 export type CriterionStatus = "pass" | "fail" | "unknown" | "na";
-export type CriterionGroup = "calidad" | "precio";
+export type CriterionGroup = "clase" | "calidad" | "precio";
 
 export interface CriterionResult {
   key: string;
@@ -74,8 +81,9 @@ export interface StockRow {
   intrinsicValue: number | null;
   growthUsed: number | null;
   criteria: CriterionResult[];
+  /** De los 10 complementarios, cuántos cumple. */
   passed: number;
-  /** Criterios que se pudieron medir. */
+  /** De los 10 complementarios, cuántos se pudieron medir. */
   measured: number;
   verdict: StockVerdict;
 }
