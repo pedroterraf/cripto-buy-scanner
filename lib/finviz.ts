@@ -14,10 +14,15 @@ export async function fetchFinviz(ticker: string): Promise<FinvizFacts> {
   const copy = saved[ticker] ?? { institutional: null, debtToEquity: null };
   if (Date.now() < blockedUntil) return copy;
   try {
-    return await downloadFinviz(ticker, {
+    const live = await downloadFinviz(ticker, {
       next: { revalidate: 24 * 60 * 60 },
       signal: AbortSignal.timeout(10_000),
     });
+    return {
+      ...live,
+      institutional: live.institutional ?? copy.institutional,
+      debtToEquity: live.debtToEquity ?? copy.debtToEquity,
+    };
   } catch (caught) {
     if (caught instanceof Error && /403|429/.test(caught.message)) blockedUntil = Date.now() + BLOCK_MS;
     return copy;

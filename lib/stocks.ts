@@ -266,7 +266,7 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
     criteria,
     passed: extra.filter((item) => item.status === "pass").length,
     measured: extra.filter((item) => item.status === "pass" || item.status === "fail").length,
-    verdict: verdictOf(criteria),
+    verdict: verdictOf(criteria, facts.source === "Yahoo"),
     marketCapM: marketCap == null ? null : marketCap / 1e6,
     pe: marketCap && income && income > 0 ? marketCap / income : null,
     freeCashYield,
@@ -275,14 +275,20 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
   };
 }
 
-function verdictOf(criteria: CriterionResult[]): StockVerdict {
+/** `partial`: faltan criterios por la fuente, no por la empresa. Si podrían cambiar el veredicto, no hay veredicto. */
+function verdictOf(criteria: CriterionResult[], partial: boolean): StockVerdict {
   const count = (group: string, statuses: string[]) =>
     criteria.filter(
       (item, index) => CRITERIA[index].group === group && statuses.includes(item.status),
     ).length;
   const measured = count("calidad", ["pass", "fail"]);
   if (measured < MIN_QUALITY_MEASURED) return "sin-datos";
-  const quality = count("calidad", ["pass"]) / measured;
+  const passed = count("calidad", ["pass"]);
+  const missing = partial ? count("calidad", ["unknown"]) : 0;
+  const level = (value: number) => (value < FAIR_QUALITY ? 0 : value < GOOD_QUALITY ? 1 : 2);
+  const total = measured + missing;
+  if (level(passed / total) !== level((passed + missing) / total)) return "sin-datos";
+  const quality = passed / measured;
   if (quality < FAIR_QUALITY) return "floja";
   if (quality < GOOD_QUALITY) return "regular";
   // Sin los dos criterios de precio no se puede decir si está cara o barata.
@@ -291,12 +297,21 @@ function verdictOf(criteria: CriterionResult[]): StockVerdict {
   return cheap === 2 ? "oportunidad" : cheap === 1 ? "buena-justa" : "buena-cara";
 }
 
+/** Si FRED falla un momento, sirve la última tasa: cambia una vez por día. */
+let lastTreasury: number | null = null;
+
 async function fetchTreasury10y(): Promise<number | null> {
   const apiKey = process.env.FRED_API_KEY;
   if (!apiKey) return null;
   const start = new Date(Date.now() - 45 * 86_400_000).toISOString().slice(0, 10);
-  const series = await fetchFredSeries("DGS10", apiKey, start);
-  return series.points.at(-1)?.value ?? null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const value = (await fetchFredSeries("DGS10", apiKey, start)).points.at(-1)?.value;
+    if (value != null) {
+      lastTreasury = value;
+      break;
+    }
+  }
+  return lastTreasury;
 }
 
 export async function buildStock(ticker: string): Promise<StockRow> {
