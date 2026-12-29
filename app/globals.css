@@ -3016,3 +3016,190 @@ button {
 .stk-guide-label {
   color: var(--ink);
 }
+
+/* Acciones: lista, tabla y criterios */
+
+.stk-views {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+  flex-shrink: 0;
+}
+
+.stk-views a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  max-width: 150px;
+  min-height: 40px;
+  color: var(--mute);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.stk-views a[aria-current] {
+  color: var(--gold);
+}
+
+/* Índices */
+
+.idx-ctx-favorable h3 {
+  color: var(--up);
+}
+
+.idx-ctx-adverso h3 {
+  color: var(--inv);
+}
+
+.idx-link {
+  margin: 12px 0 0;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.idx-link a {
+  color: var(--gold);
+}
+
+.idx-card {
+  border-top-width: 2px;
+  align-content: start;
+}
+
+.idx-oferta,
+.idx-bueno {
+  border-top-color: var(--up);
+}
+
+.idx-de-a-poco {
+  border-top-color: var(--gold);
+}
+
+.idx-open {
+  background: var(--gold-dim);
+}
+
+.idx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
+.idx-head h3 span {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.idx-head b {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.idx-moment {
+  margin: 0;
+  color: var(--mute);
+  font-size: 17px;
+}
+
+.idx-oferta .idx-moment,
+.idx-bueno .idx-moment {
+  color: var(--up);
+}
+
+.idx-de-a-poco .idx-moment {
+  color: var(--gold);
+}
+
+.idx-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.idx-facts dt {
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.idx-facts dd {
+  margin: 0;
+  font-size: 14px;
+}
+
+.idx-stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.idx-stats caption {
+  padding-bottom: 4px;
+  color: var(--mute);
+  font-size: 11px;
+  text-align: left;
+}
+
+.idx-stats th,
+.idx-stats td {
+  padding: 5px 0 5px 8px;
+  border-top: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: right;
+}
+
+.idx-stats th:first-child,
+.idx-stats td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.idx-stats thead th {
+  border-top: 0;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.idx-stats thead td {
+  border-top: 0;
+}
+
+.idx-chart-btn {
+  margin-top: auto;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.idx-how {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.idx-how b {
+  color: var(--ink);
+}
+
+@media (max-width: 480px) {
+  .tabbar {
+    gap: 0;
+    padding-inline: 4px;
+  }
+
+  .tabbar a {
+    letter-spacing: 0.04em;
+  }
+}

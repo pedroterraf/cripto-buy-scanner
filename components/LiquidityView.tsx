@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDesktop } from "@/components/AppShell";
+import { FomcList } from "@/components/FomcList";
 import { Sparkline } from "@/components/Sparkline";
 import { TreasuryFlowBlock } from "@/components/TreasuryFlowBlock";
-import { fetchKlines } from "@/lib/binance";
-import { DESKTOP_MIN_PX, WEEKLY_KLINE_LIMIT } from "@/lib/constants";
 import { drawLiquidityChart, type LiquidityChartHandle } from "@/lib/draw-liquidity-chart";
 import type { LiquidityState } from "@/lib/use-liquidity";
 import type { LiquidityAlertState } from "@/lib/use-liquidity-alert";
 import {
   FED_RELEASE_NOTE,
-  FOMC_MEETINGS,
   LIQUIDITY_DISCLAIMER,
   LIQUIDITY_RANGES,
   type LiquidityRangeKey,
@@ -25,7 +24,6 @@ import {
   formatUsdBillions,
 } from "@/lib/format";
 import type {
-  Candle,
   LiquidityChange,
   LiquidityMetric,
   RegimeRule,
@@ -34,10 +32,6 @@ import type {
 
 const DAY_MS = 86_400_000;
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 /** Próximo jueves (o el de hoy si hoy es jueves): es cuando sale el H.4.1. */
 function nextThursdayIso(): string {
   const now = new Date();
@@ -45,19 +39,6 @@ function nextThursdayIso(): string {
   const weekday = new Date(utc).getUTCDay();
   const ahead = (4 - weekday + 7) % 7;
   return new Date(utc + ahead * DAY_MS).toISOString().slice(0, 10);
-}
-
-/** "8-9 de diciembre" o "30 de abril - 1 de mayo" cuando cruza de mes. */
-function meetingRange(start: string, end: string): string {
-  const from = new Date(start + "T00:00:00Z");
-  const to = new Date(end + "T00:00:00Z");
-  const month = (date: Date) =>
-    date.toLocaleDateString("es-AR", { month: "long", timeZone: "UTC" });
-  const day = (date: Date) => String(date.getUTCDate());
-  if (from.getUTCMonth() === to.getUTCMonth()) {
-    return day(from) + "–" + day(to) + " de " + month(to);
-  }
-  return day(from) + " de " + month(from) + " – " + day(to) + " de " + month(to);
 }
 
 function formatValue(metric: LiquidityMetric): string {
@@ -159,65 +140,46 @@ function RuleRow({ rule }: { rule: RegimeRule }) {
   );
 }
 
-function useDesktop(): boolean {
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia(`(min-width: ${DESKTOP_MIN_PX}px)`);
-    const update = () => setDesktop(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return desktop;
+export interface LiquidityAsset {
+  /** Va en el título y en la leyenda: "BTC", "S&P 500". */
+  label: string;
+  points: SeriesPoint[] | null;
+  error: string | null;
 }
 
 interface LiquidityViewProps {
   /** Lo trae el shell: así cada escaneo de precios refresca también estos datos. */
   liquidity: LiquidityState;
   alert: LiquidityAlertState;
+  /** Contra qué se compara la liquidez neta en el gráfico. */
+  asset: LiquidityAsset;
+  /** Indicadores que no van en esta sección. */
+  hide?: string[];
 }
 
-export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
+export function LiquidityView({ liquidity, alert, asset, hide = [] }: LiquidityViewProps) {
   const { data, loading, error, reload } = liquidity;
   const desktop = useDesktop();
   const hostRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<LiquidityChartHandle | null>(null);
-  const [btc, setBtc] = useState<Candle[] | null>(null);
   const [range, setRange] = useState<LiquidityRangeKey>("3a");
-  const [btcError, setBtcError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadBtc() {
-      try {
-        const candles = await fetchKlines("BTCUSDT", "1w", WEEKLY_KLINE_LIMIT);
-        if (!cancelled) setBtc(candles);
-      } catch (caught) {
-        if (cancelled) return;
-        const message = caught instanceof Error ? caught.message : "red";
-        setBtcError(message);
-      }
-    }
-    void loadBtc();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const net = data?.netLiquidity ?? null;
+  const assetPoints = asset.points;
+  const assetLabel = asset.label;
 
   const windowed = useMemo(() => {
-    if (!net || !btc) return null;
+    if (!net || !assetPoints) return null;
     const option = LIQUIDITY_RANGES.find((item) => item.key === range);
     const start =
       option?.years == null
         ? net[0]?.date ?? "2019-01-01"
         : new Date(Date.now() - option.years * 365 * DAY_MS).toISOString().slice(0, 10);
     const netWindow = net.filter((point) => point.date >= start);
-    const btcWindow = btc.filter((candle) => candle.time >= start);
-    if (netWindow.length < 2 || btcWindow.length < 2) return null;
-    return { net: netWindow, btc: btcWindow };
-  }, [net, btc, range]);
+    const assetWindow = assetPoints.filter((point) => point.date >= start);
+    if (netWindow.length < 2 || assetWindow.length < 2) return null;
+    return { net: netWindow, asset: assetWindow };
+  }, [net, assetPoints, range]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -252,7 +214,7 @@ export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
       if (cancelled) return;
       handleRef.current?.chart.remove();
       host.replaceChildren();
-      handleRef.current = drawLiquidityChart(host, windowed.net, windowed.btc, !desktop);
+      handleRef.current = drawLiquidityChart(host, windowed.net, windowed.asset, assetLabel, !desktop);
     });
 
     return () => {
@@ -261,12 +223,7 @@ export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
       handleRef.current = null;
       host.replaceChildren();
     };
-  }, [windowed, desktop]);
-
-  const upcoming = useMemo(() => {
-    const today = todayIso();
-    return FOMC_MEETINGS.filter((meeting) => meeting.end >= today).slice(0, 5);
-  }, []);
+  }, [windowed, assetLabel, desktop]);
 
   const stamp = data
     ? "Actualizado " +
@@ -337,10 +294,10 @@ export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
           <section className="liq-chart-block">
             <div className="liq-chart-head">
               <div>
-                <h2>Liquidez neta vs BTC</h2>
+                <h2>Liquidez neta vs {assetLabel}</h2>
                 <p className="liq-note">
-                  Liquidez a la derecha en miles de millones, BTC semanal a la izquierda
-                  en escala logarítmica.
+                  Liquidez a la derecha en miles de millones, {assetLabel} semanal a la
+                  izquierda en escala logarítmica.
                 </p>
               </div>
               <div className="tf-switch" role="group" aria-label="Rango del gráfico">
@@ -358,13 +315,13 @@ export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
             </div>
             <div className="liq-legend">
               <span className="legend-net">Liquidez neta</span>
-              <span className="legend-btc">BTC</span>
+              <span className="legend-btc">{assetLabel}</span>
             </div>
             <div className="liq-chart-stage">
               {data?.netLiquidityError ? (
                 <p className="chart-error">{data.netLiquidityError}</p>
-              ) : btcError ? (
-                <p className="chart-error">BTC: {btcError}</p>
+              ) : asset.error ? (
+                <p className="chart-error">{assetLabel}: {asset.error}</p>
               ) : !windowed ? (
                 <p className="chart-loading">Cargando series…</p>
               ) : null}
@@ -375,7 +332,7 @@ export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
           <section className="liq-cards-block">
             <h2>Indicadores</h2>
             <div className="liq-grid">
-              {(data?.metrics ?? []).map((metric) => (
+              {(data?.metrics ?? []).filter((metric) => !hide.includes(metric.key)).map((metric) => (
                 <MetricCard key={metric.key} metric={metric} />
               ))}
             </div>
@@ -405,21 +362,7 @@ export function LiquidityView({ liquidity, alert }: LiquidityViewProps) {
                 como barra arriba de todo al abrir la app.
               </p>
             ) : null}
-            {upcoming.length ? null : (
-              <p className="liq-note liq-fomc-empty">
-                Se acabó el calendario cargado. La Fed publica el del año siguiente en
-                federalreserve.gov; se actualiza en lib/liquidity-config.ts.
-              </p>
-            )}
-            <ul className="liq-fomc">
-              {upcoming.map((meeting) => (
-                <li key={meeting.start}>
-                  <b>{formatShortDate(meeting.end)}</b>
-                  {meeting.projections ? <em>con proyecciones</em> : null}
-                  <span>Reunión {meetingRange(meeting.start, meeting.end)}</span>
-                </li>
-              ))}
-            </ul>
+            <FomcList />
           </section>
 
           <p className="liq-disclaimer">{LIQUIDITY_DISCLAIMER}</p>

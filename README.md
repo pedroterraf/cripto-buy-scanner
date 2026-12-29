@@ -4,7 +4,7 @@ App Next.js. Spot Binance USDT contra zonas del semanal 2026–2029. El gráfico
 
 Cuatro pestañas: **Zonas** (escáner), **Proyectos** (fundamentos), **Liquidez** (dólar y balance de la Fed) y **Crash** (cuándo podría explotar la bolsa).
 
-La sección **Acciones** (`/acciones`) va aparte: tiene su layout, sus datos y sus pestañas.
+La sección **Acciones** (`/acciones`) va aparte: tiene su layout, sus datos y sus pestañas (**Acciones**, **Índices**, **Fed**, **Liquidez** y **Crash**).
 
 No es asesoramiento financiero.
 
@@ -18,14 +18,14 @@ npm run dev
 
 ## FRED_API_KEY
 
-Las pestañas Liquidez y Crash leen series desde FRED. La key es gratuita:
+Las pestañas Liquidez, Crash y Fed leen series desde FRED. La key es gratuita:
 
 1. Crear cuenta en https://fredaccount.stlouisfed.org/
 2. Entrar a https://fredaccount.stlouisfed.org/apikeys
 3. "Request API Key", describir la app en una línea y confirmar.
 4. Copiar la cadena de 32 caracteres a `FRED_API_KEY` en `.env.local`.
 
-La key se usa **solo en el servidor** (`app/api/liquidez/route.ts`, `app/api/crash/route.ts`); nunca se manda al navegador. En Vercel se carga en Settings → Environment Variables con el mismo nombre.
+La key se usa **solo en el servidor** (`app/api/liquidez/route.ts`, `app/api/crash/route.ts`, `app/api/fed/route.ts`); nunca se manda al navegador. En Vercel se carga en Settings → Environment Variables con el mismo nombre.
 
 Sin la key la app sigue andando: la pestaña Liquidez muestra las tarjetas como "sin datos" salvo stablecoins, que no necesita key.
 
@@ -94,6 +94,17 @@ La nota de cada empresa sale de los 6 fundamentales de los videos; aparte muestr
 - `npm run update:facts` renueva las copias de la lista; con `-- --todas`, las de todas las empresas. Alcanza con correrlo una vez por año o al sumar una acción a la lista.
 - La SEC pide que los servidores se identifiquen con un contacto: se puede cargar en `SEC_USER_AGENT` (por ejemplo `nombre-app contacto@dominio.com`). Sin probar si eso alcanza para Vercel.
 - La primera carga baja varios MB por empresa y tarda cerca de un minuto; después sale de la caché.
+
+## Índices y Fed (dentro de Acciones)
+
+`/acciones/indices` dice si conviene entrar, en qué índice y por qué. Lista, umbrales y textos en `lib/indices-config.ts`; cuentas en `lib/indices.ts`; contexto y regla en `lib/market-context.ts`.
+
+- Precio e historia: Yahoo. Donde el índice tiene más historia que el ETF (S&P 500, Nasdaq 100, Dow, Russell) las estadísticas usan el índice.
+- **Muy buen momento**: índice firme, 20% o más bajo su máximo. **Buen momento**: sobre su promedio de 40 semanas con el contexto no adverso. **De a poco**: el resto de los firmes. **Solo como complemento**: subió a 12 meses menos de 70% de las veces, o tiene menos de 15 años de historia.
+- El contexto son 7 señales de Liquidez, Crash y Fed. Puede bajar la nota, nunca subirla.
+- La regla es fija a propósito: el 29/12/2026 se probó una nota calculada con la historia de cada índice, usando solo lo que se sabía en cada momento, y no separó los buenos momentos de los malos. Tampoco sirvió elegir el índice más caído.
+
+`/acciones/fed` (`/api/fed`, `lib/fed.ts`, `lib/fed-config.ts`) usa FRED: `DFEDTARU`, `DFEDTARL`, `DGS2`, `DGS10`, `T10Y3M`, `PCEPILFE`, `CPIAUCSL`, `UNRATE`, `SAHMREALTIME`, `NFCI`, `NCBEILQ027S` y `GDP`. Liquidez y Crash son las mismas pantallas de cripto; Liquidez se compara con el S&P 500 y no muestra stablecoins.
 
 ## Avisos
 

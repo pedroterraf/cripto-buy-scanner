@@ -1,20 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Sparkline } from "@/components/Sparkline";
-import { DESKTOP_MIN_PX } from "@/lib/constants";
+import { useEffect, useState } from "react";
+import { useDesktop } from "@/components/AppShell";
+import { DualChart } from "@/components/DualChart";
+import { IndicatorCard, SignalRule } from "@/components/MacroParts";
 import { CRASH_COLORS, CRASH_DISCLAIMER, CRASH_PERIODS, CRASH_TIMING } from "@/lib/crash-config";
-import {
-  drawDualChart,
-  type ChartBand,
-  type DualChartHandle,
-  type DualLine,
-} from "@/lib/draw-dual-chart";
-import { formatShortDate } from "@/lib/format";
+import type { ChartBand, DualLine } from "@/lib/draw-dual-chart";
 import type { CrashState } from "@/lib/use-crash";
-import type { CrashIndicator, CrashPrediction, CrashWindow, RegimeRule } from "@/lib/types";
-
-const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"];
+import type { CrashPrediction, CrashWindow } from "@/lib/types";
 
 const LEAD_RANGES = [
   { key: "10a", label: "10A", years: 10 },
@@ -30,18 +23,6 @@ const crashBands: ChartBand[] = CRASH_PERIODS.map((period) => ({
   to: period.to,
   color: CRASH_COLORS.crashBand,
 }));
-
-function useDesktop(): boolean {
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia(`(min-width: ${DESKTOP_MIN_PX}px)`);
-    const update = () => setDesktop(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return desktop;
-}
 
 function windowLead(estimate: CrashWindow): string {
   switch (estimate.phase) {
@@ -92,121 +73,6 @@ function fitLine(prediction: CrashPrediction): string | null {
     " meses (r = " +
     r(fit.bestR) +
     "). Marca el momento, no el tamaño."
-  );
-}
-
-/**
- * `bad` = cumplirse es mala noticia (aceleradores, la divergencia);
- * si no, cumplirse compra tiempo (retrasadores).
- */
-function CrashRule({ rule, bad }: { rule: RegimeRule; bad: boolean }) {
-  const state = rule.met == null ? "unknown" : rule.met ? (bad ? "bad" : "good") : "unmet";
-  const mark = rule.met == null ? "—" : rule.met ? "✓" : "✗";
-  return (
-    <li className={`rule crash-rule-${state}`}>
-      <span className="rule-mark" aria-hidden="true">
-        {mark}
-      </span>
-      <span className="rule-label">{rule.label}</span>
-      <span className="rule-detail">{rule.detail}</span>
-    </li>
-  );
-}
-
-function IndicatorCard({ indicator, index }: { indicator: CrashIndicator; index: number }) {
-  return (
-    <article className={`liq-card crash-card crash-${indicator.status}`}>
-      <header className="liq-card-head">
-        <h3>
-          <span className="crash-num" aria-hidden="true">
-            {CIRCLED[index] ?? ""}
-          </span>{" "}
-          {indicator.label}
-        </h3>
-        <span className="liq-date">
-          {indicator.error ? "sin datos" : indicator.date ? formatShortDate(indicator.date) : "—"}
-        </span>
-      </header>
-
-      <div className="crash-value-row">
-        <p className="liq-value">{indicator.value}</p>
-        <span className="crash-status">{indicator.statusLabel}</span>
-      </div>
-
-      {indicator.error ? (
-        <p className="liq-off-note">{indicator.error}</p>
-      ) : (
-        <>
-          <Sparkline points={indicator.spark} inverted={indicator.inverted} />
-          <p className="crash-note">{indicator.note}</p>
-          {indicator.history ? <p className="liq-hint">{indicator.history}</p> : null}
-        </>
-      )}
-
-      <p className="liq-source">
-        {indicator.source}
-        {indicator.manual ? " · editar en lib/crash-config.ts" : ""}
-      </p>
-    </article>
-  );
-}
-
-interface DualChartProps {
-  left: DualLine | null;
-  right: DualLine | null;
-  bands: ChartBand[];
-  desktop: boolean;
-  testId: string;
-}
-
-function DualChart({ left, right, bands, desktop, testId }: DualChartProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const handleRef = useRef<DualChartHandle | null>(null);
-  const ready = Boolean(left && right && left.points.length > 1 && right.points.length > 1);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host || !ready || !left || !right) return;
-
-    let cancelled = false;
-    const waitForSize = () =>
-      new Promise<void>((resolve) => {
-        if (host.clientWidth > 8 && host.clientHeight > 40) {
-          resolve();
-          return;
-        }
-        const observer = new ResizeObserver(() => {
-          if (host.clientWidth > 8 && host.clientHeight > 40) {
-            observer.disconnect();
-            resolve();
-          }
-        });
-        observer.observe(host);
-        window.setTimeout(() => {
-          observer.disconnect();
-          resolve();
-        }, 1200);
-      });
-
-    void waitForSize().then(() => {
-      if (cancelled) return;
-      handleRef.current?.chart.remove();
-      handleRef.current = drawDualChart(host, left, right, !desktop, bands);
-    });
-
-    return () => {
-      cancelled = true;
-      handleRef.current?.chart.remove();
-      handleRef.current = null;
-      host.replaceChildren();
-    };
-  }, [left, right, bands, ready, desktop]);
-
-  return (
-    <div className="liq-chart-stage">
-      {ready ? null : <p className="chart-loading">Cargando series…</p>}
-      <div className="chart-host" ref={hostRef} data-testid={testId} />
-    </div>
   );
 }
 
@@ -372,7 +238,7 @@ export function CrashView({ crash }: CrashViewProps) {
               </div>
 
               <ul className="liq-rules">
-                {data ? <CrashRule rule={data.divergence} bad /> : null}
+                {data ? <SignalRule rule={data.divergence} bad /> : null}
               </ul>
 
               <h3 className="liq-subhead">Cómo se calcula</h3>
@@ -393,7 +259,7 @@ export function CrashView({ crash }: CrashViewProps) {
                   <h3 className="liq-subhead">Lo adelanta</h3>
                   <ul className="liq-rules">
                     {(data?.accelerators ?? []).map((rule) => (
-                      <CrashRule key={rule.label} rule={rule} bad />
+                      <SignalRule key={rule.label} rule={rule} bad />
                     ))}
                   </ul>
                 </div>
@@ -401,7 +267,7 @@ export function CrashView({ crash }: CrashViewProps) {
                   <h3 className="liq-subhead">Lo atrasa</h3>
                   <ul className="liq-rules">
                     {(data?.delayers ?? []).map((rule) => (
-                      <CrashRule key={rule.label} rule={rule} bad={false} />
+                      <SignalRule key={rule.label} rule={rule} bad={false} />
                     ))}
                   </ul>
                 </div>

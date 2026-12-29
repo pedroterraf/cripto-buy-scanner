@@ -33,7 +33,7 @@ function toMs(iso: string): number {
   return Date.parse(iso + "T00:00:00Z");
 }
 
-function addDays(iso: string, days: number): string {
+export function addDays(iso: string, days: number): string {
   return new Date(toMs(iso) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
@@ -87,17 +87,17 @@ function num(value: number, digits: number): string {
   });
 }
 
-function formatPp(value: number): string {
+export function formatPp(value: number): string {
   return (value > 0 ? "+" : "") + num(value, 2) + " pp";
 }
 
 // ---------- series ----------
 
-function lastOf(points: SeriesPoint[]): SeriesPoint | null {
+export function lastOf(points: SeriesPoint[]): SeriesPoint | null {
   return points.length ? points[points.length - 1] : null;
 }
 
-function atOrBefore(points: SeriesPoint[], iso: string): SeriesPoint | null {
+export function atOrBefore(points: SeriesPoint[], iso: string): SeriesPoint | null {
   let found: SeriesPoint | null = null;
   for (const point of points) {
     if (point.date > iso) break;
@@ -107,7 +107,7 @@ function atOrBefore(points: SeriesPoint[], iso: string): SeriesPoint | null {
 }
 
 /** Un punto cada 7 días como mínimo, siempre con el último. */
-function weekly(points: SeriesPoint[]): SeriesPoint[] {
+export function weekly(points: SeriesPoint[]): SeriesPoint[] {
   const out: SeriesPoint[] = [];
   let next = "";
   for (const point of points) {
@@ -122,7 +122,7 @@ function weekly(points: SeriesPoint[]): SeriesPoint[] {
 }
 
 /** a / b punto a punto sobre las fechas que tienen las dos series. */
-function ratioSeries(a: SeriesPoint[], b: SeriesPoint[], scale: number): SeriesPoint[] {
+export function ratioSeries(a: SeriesPoint[], b: SeriesPoint[], scale: number): SeriesPoint[] {
   const byDate = new Map(b.map((point) => [point.date, point.value]));
   const out: SeriesPoint[] = [];
   for (const point of a) {
@@ -145,7 +145,7 @@ function diffSeries(a: SeriesPoint[], b: SeriesPoint[]): SeriesPoint[] {
 }
 
 /** Variación interanual en % de una serie trimestral. */
-function yoySeries(points: SeriesPoint[]): SeriesPoint[] {
+export function yoySeries(points: SeriesPoint[]): SeriesPoint[] {
   const byDate = new Map(points.map((point) => [point.date, point.value]));
   const out: SeriesPoint[] = [];
   for (const point of points) {
@@ -182,7 +182,7 @@ function preCrashLine(points: SeriesPoint[], format: (value: number) => string):
   );
 }
 
-function offIndicator(
+export function offIndicator(
   base: Pick<CrashIndicator, "key" | "label" | "source" | "inverted">,
   error: string,
 ): CrashIndicator {

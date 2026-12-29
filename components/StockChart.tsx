@@ -17,7 +17,8 @@ function trend(candles: Candle[] | undefined): { label: string; tone: string } {
 }
 
 interface StockChartProps {
-  row: StockRow;
+  /** Una acción, o el ETF de un índice. */
+  row: Pick<StockRow, "ticker" | "price" | "ath" | "intrinsicValue">;
   /** En el celular va dentro de una hoja: muestra Cerrar. */
   onClose?: () => void;
 }

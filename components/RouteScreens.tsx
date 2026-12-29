@@ -4,12 +4,15 @@
 // layout (AppShell) y resuelven la navegación con la URL.
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useApp, useEscape } from "@/components/AppShell";
 import { CrashView } from "@/components/CrashView";
 import { CycleView } from "@/components/CycleView";
-import { LiquidityView } from "@/components/LiquidityView";
+import { LiquidityView, type LiquidityAsset } from "@/components/LiquidityView";
 import { ProjectView } from "@/components/ProjectView";
+import { fetchKlines } from "@/lib/binance";
+import { WEEKLY_KLINE_LIMIT } from "@/lib/constants";
+import type { SeriesPoint } from "@/lib/types";
 
 /** Escape vuelve a Zonas desde las pestañas de macro. */
 function useEscapeTo(href: string): void {
@@ -17,7 +20,29 @@ function useEscapeTo(href: string): void {
   useEscape(() => router.push(href));
 }
 
+/** BTC semanal, para compararlo con la liquidez. */
+function useBtc(): LiquidityAsset {
+  const [points, setPoints] = useState<SeriesPoint[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetchKlines("BTCUSDT", "1w", WEEKLY_KLINE_LIMIT).then(
+      (candles) => {
+        if (!cancelled) setPoints(candles.map((candle) => ({ date: candle.time, value: candle.close })));
+      },
+      (caught) => {
+        if (!cancelled) setError(caught instanceof Error ? caught.message : "red");
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return useMemo(() => ({ label: "BTC", points, error }), [points, error]);
+}
+
 export function LiquidezScreen() {
+  const btc = useBtc();
   const { liquidity, liquidityAlert } = useApp();
   const { dismiss } = liquidityAlert;
   useEscapeTo("/");
@@ -25,7 +50,7 @@ export function LiquidezScreen() {
   useEffect(() => {
     dismiss(true);
   }, [dismiss, liquidity.data]);
-  return <LiquidityView liquidity={liquidity} alert={liquidityAlert} />;
+  return <LiquidityView liquidity={liquidity} alert={liquidityAlert} asset={btc} />;
 }
 
 export function CrashScreen() {
