@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { formatPct, formatPrice, formatShortDate, formatUsdMillions } from "@/lib/format";
 import { CORE_KEYS, LIMITS, VERDICT_LABEL } from "@/lib/stocks-config";
-import type { CriterionStatus, StockRow } from "@/lib/stocks-types";
+import type { CriterionStatus, StockMatch, StockRow } from "@/lib/stocks-types";
 
 export const STATUS_MARK: Record<CriterionStatus, string> = {
   pass: "✓",
@@ -100,30 +101,87 @@ export function DrawdownBar({ row }: { row: StockRow }) {
   );
 }
 
-/** Abre la ficha de cualquier ticker de EE.UU., esté o no en la lista. */
+/** Abre la ficha de cualquier acción de EE.UU., esté o no en la lista. Busca por ticker o nombre. */
 export function TickerSearch() {
   const router = useRouter();
   const [value, setValue] = useState("");
-  function submit(event: FormEvent) {
+  const [matches, setMatches] = useState<StockMatch[]>([]);
+  const [message, setMessage] = useState("");
+  const query = value.trim();
+
+  // Sugerencias mientras se escribe. Si fallan, el botón igual busca y avisa.
+  useEffect(() => {
+    if (query.length < 2) return;
+    let current = true;
+    const timer = window.setTimeout(() => {
+      findStocks(query).then(
+        (found) => current && setMatches(found),
+        () => undefined,
+      );
+    }, 250);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
+
+  async function submit(event: FormEvent) {
     event.preventDefault();
-    const ticker = value.trim().toUpperCase().replace(".", "-");
-    if (ticker) router.push("/acciones/" + encodeURIComponent(ticker));
+    if (!query) return;
+    const ticker = query.toUpperCase().replace(".", "-");
+    setMessage("Buscando…");
+    let found: StockMatch[];
+    try {
+      found = await findStocks(query);
+    } catch {
+      // Sin buscador todavía se puede abrir un ticker escrito tal cual.
+      if (/^[A-Z]{1,5}(-[A-Z]{1,2})?$/.test(ticker)) router.push("/acciones/" + ticker);
+      else setMessage("El buscador no responde. Probá con el ticker, por ejemplo UBER.");
+      return;
+    }
+    const match = found.find((item) => item.ticker === ticker) ?? found[0];
+    if (match) router.push("/acciones/" + encodeURIComponent(match.ticker));
+    else setMessage("No encontré “" + query + "” entre las acciones que cotizan en EE.UU.");
   }
+
   return (
-    <form className="stk-search" role="search" onSubmit={submit}>
-      <input
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        placeholder="Otro ticker: UBER"
-        aria-label="Buscar ticker"
-        autoCapitalize="characters"
-        autoComplete="off"
-        spellCheck={false}
-        maxLength={8}
-      />
-      <button type="submit" disabled={!value.trim()}>
-        Analizar
-      </button>
-    </form>
+    <div className="stk-find">
+      <form className="stk-search" role="search" onSubmit={submit}>
+        <input
+          value={value}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setMatches([]);
+            setMessage("");
+          }}
+          placeholder="Analizar otra: UBER o Coca-Cola"
+          aria-label="Buscar una empresa por ticker o nombre"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={40}
+        />
+        <button type="submit" disabled={!query}>
+          Analizar
+        </button>
+      </form>
+      {message ? <p className="stk-pending" role="status">{message}</p> : null}
+      {!message && matches.length ? (
+        <ul className="stk-matches" aria-label="Resultados">
+          {matches.slice(0, 5).map((match) => (
+            <li key={match.ticker}>
+              <Link href={"/acciones/" + encodeURIComponent(match.ticker)} prefetch={false}>
+                <b>{match.ticker}</b> <span>{match.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
+}
+
+async function findStocks(query: string): Promise<StockMatch[]> {
+  const response = await fetch("/api/acciones/buscar?q=" + encodeURIComponent(query));
+  if (!response.ok) throw new Error("API " + response.status);
+  return (await response.json()) as StockMatch[];
 }

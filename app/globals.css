@@ -2550,6 +2550,44 @@ button {
   cursor: default;
 }
 
+.stk-find {
+  flex-shrink: 0;
+}
+
+.stk-matches {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.stk-matches a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--ink);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.stk-matches a:hover,
+.stk-matches a:focus-visible {
+  background: var(--panel);
+}
+
+.stk-matches b {
+  min-width: 48px;
+  color: var(--gold);
+}
+
+.stk-matches span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .stk-sort button {
   flex: 1 1 auto;
   padding: 0 8px;

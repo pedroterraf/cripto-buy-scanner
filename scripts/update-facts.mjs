@@ -1,6 +1,6 @@
-// Actualiza lo que cambia una vez por trimestre: los balances resumidos de la
-// lista (para cuando la SEC no atiende al servidor) y los datos de Finviz.
-// Uso: npm run update:facts
+// Actualiza las copias que se usan cuando la SEC o Finviz no atienden al servidor.
+// Uso: npm run update:facts             → las acciones de la lista
+//      npm run update:facts -- --todas  → también el resto de las guardadas (unos 15 min)
 
 import { readFile, writeFile } from "node:fs/promises";
 import { downloadFinviz } from "../lib/finviz-parse.ts";
@@ -8,29 +8,37 @@ import { cikOf, downloadFacts, secJson, TICKERS_URL } from "../lib/sec-facts.ts"
 import { WATCHLIST } from "../lib/stocks-config.ts";
 
 const failed = [];
+const everything = process.argv.includes("--todas");
 
 async function update(name, workers, download) {
   const file = new URL("../lib/data/" + name, import.meta.url);
   const before = await readFile(file, "utf8").then(JSON.parse, () => ({ companies: {} }));
-  const queue = [...WATCHLIST];
-  const companies = {};
+  const others = Object.keys(before.companies).filter((ticker) => !WATCHLIST.includes(ticker));
+  const queue = everything ? [...WATCHLIST, ...others] : [...WATCHLIST];
+  const total = queue.length;
+  // Si una falla, mejor el dato anterior que perder la empresa.
+  const companies = { ...before.companies };
+  let done = 0;
   const worker = async () => {
     for (let ticker = queue.shift(); ticker; ticker = queue.shift()) {
       // Sin apuro: la SEC corta si se le pide más de 10 veces por segundo.
       await new Promise((resolve) => setTimeout(resolve, 350));
       try {
         companies[ticker] = await download(ticker);
+        done += 1;
       } catch (error) {
         failed.push(name + " " + ticker + ": " + error.message);
-        // Mejor el dato anterior que perder la acción.
-        if (before.companies[ticker]) companies[ticker] = before.companies[ticker];
       }
     }
   };
   await Promise.all(Array.from({ length: workers }, worker));
-  const sorted = Object.fromEntries(WATCHLIST.filter((t) => companies[t]).map((t) => [t, companies[t]]));
-  await writeFile(file, JSON.stringify({ generatedAt: new Date().toISOString(), companies: sorted }, null, 1) + "\n");
-  console.log(name + ": " + Object.keys(sorted).length + " de " + WATCHLIST.length + " empresas.");
+  // Una empresa por línea: el diff muestra cuáles cambiaron.
+  const lines = [...WATCHLIST, ...others]
+    .filter((ticker) => companies[ticker])
+    .map((ticker) => JSON.stringify(ticker) + ":" + JSON.stringify(companies[ticker]));
+  const stamp = JSON.stringify(new Date().toISOString());
+  await writeFile(file, '{"generatedAt":' + stamp + ',"companies":{\n' + lines.join(",\n") + "\n}}\n");
+  console.log(name + ": " + done + " de " + total + " empresas al día.");
 }
 
 const list = await secJson(TICKERS_URL);

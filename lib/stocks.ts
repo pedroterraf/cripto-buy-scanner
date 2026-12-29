@@ -43,7 +43,7 @@ const check = (ok: boolean, value: string, detail: string): Measure => ({
 
 function rising(years: DatedValue[], now: DatedValue | null, mustBePositive = false): Measure {
   const trend = trendOf(years, now);
-  if (!trend) return unknown("No hay 5 años de datos para comparar.");
+  if (!trend) return unknown("No hay al menos 3 años de datos para comparar.");
   const { latest, before } = trend;
   const ok = trend.rising && (!mustBePositive || latest.value > 0);
   const change = before.value > 0 && latest.value > 0 ? latest.value / before.value - 1 : null;
@@ -94,7 +94,8 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
   const income = facts.netIncomeTtm?.value ?? null;
   const equity = facts.equity?.value ?? null;
   const revenue = facts.revenueTtm?.value ?? null;
-  const shares = adjustShares(facts.shares, market.splits);
+  // Las extranjeras no informan cuántas acciones cotizan en EE.UU.
+  const shares = adjustShares(facts.shares, market.splits) ?? market.finviz.shares ?? null;
   const sharesBefore = adjustShares(facts.sharesBefore, market.splits);
   const marketCap = shares ? shares * market.price : null;
   const capex = facts.capexTtm?.value ?? null;
@@ -325,6 +326,7 @@ export async function buildStock(ticker: string): Promise<StockRow> {
     athDate,
     drawdown: quote.price / ath - 1,
     asOf: facts.asOf,
+    source: facts.source ?? "SEC",
     treasury10y,
     ...evaluateStock(facts, { price: quote.price, splits: weekly.splits, treasury10y, finviz }),
   };

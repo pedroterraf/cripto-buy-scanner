@@ -157,7 +157,7 @@ export function StockDossier({ ticker }: { ticker: string }) {
               <StockChart row={row} />
             </div>
             <p className="val-note val-source">
-              Balances: SEC (10-K y 10-Q), últimos 12 meses. Precio: Yahoo Finance.
+              Balances: {row.source === "Yahoo" ? "Yahoo Finance" : row.source === "SEC" ? "SEC (10-K y 10-Q)" : "SEC y, el último trimestre, Yahoo Finance"}, últimos 12 meses. Precio: Yahoo Finance.
               Instituciones y deuda/patrimonio: Finviz. El valor estimado
               descuenta la caja libre a 10 años al {formatPctLevel(DCF.discount * 100, 0)}
               {row.growthUsed != null

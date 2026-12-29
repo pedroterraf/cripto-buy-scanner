@@ -88,7 +88,7 @@ export function StocksGuide() {
                 la regla de los 5 y los 3 años es la forma de medirlo acá.
               </li>
               <li>
-                Las instituciones y la deuda/patrimonio salen de Finviz y se renuevan junto con los balances.
+                Las instituciones y la deuda/patrimonio salen de Finviz y se consultan una vez por día.
               </li>
               <li>
                 Si una empresa no informa su deuda o su margen bruto en la SEC, se usa un límite seguro: todo lo que

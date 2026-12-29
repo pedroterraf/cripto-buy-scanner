@@ -75,17 +75,19 @@ Arma la lista con 6 fundamentales y agrega una segunda opinión de 10 criterios 
 | --- | --- | --- |
 | Precio | Yahoo Finance (API no oficial) | 1 min |
 | Velas, splits y máximo histórico | Yahoo Finance | 1 h |
-| Balances | SEC, XBRL company facts | 12 h |
-| Instituciones y deuda/patrimonio | Finviz (ficha pública) | copia en `lib/data/finviz.json`; 1 día fuera de la lista |
+| Balances | SEC, XBRL company facts; si no responde, copia de la SEC más el último trimestre de Yahoo | 12 h / 3 h |
+| Buscador por ticker o nombre | Yahoo Finance | memoria |
+| Instituciones y deuda/patrimonio | Finviz (ficha pública) | 1 día; copia en `lib/data/finviz.json` si no responde |
 | Tesoro a 10 años | FRED `DGS10` | 6 h |
 
 - Los 6 fundamentales (grupo `clase` en `CRITERIA`): capitalización ≥ US$ 32 mil M, deuda/patrimonio ≤ 0,6, instituciones ≥ 60%, y ventas, ganancia neta y caja en alza. 6 de 6 es excelente; 5 de 6, buena.
-- "En alza" es más que hace 5 años y más que el promedio de los 3 cierres previos (`lib/stocks-trend.ts`).
+- "En alza" es más que hace 5 años (o el año más viejo que haya, 3 como mínimo) y más que el promedio de los 3 cierres previos (`lib/stocks-trend.ts`).
 - La lista salió de evaluar todo el S&P 500 y el S&P 400 el 28/12/2026. "Compra hasta" es el valor estimado menos 25%.
-- La lista, los umbrales y los supuestos del valor estimado están en `lib/stocks-config.ts`; la lectura de balances, en `lib/sec.ts`; las cuentas, en `lib/stocks.ts`.
+- La lista, los umbrales y los supuestos del valor estimado están en `lib/stocks-config.ts`; la elección de la fuente de balances, en `lib/sec.ts` (SEC: `lib/sec-facts.ts`; Yahoo: `lib/yahoo-facts.ts`); las cuentas, en `lib/stocks.ts`.
 - Los balances son de los últimos 12 meses y solo se leen de 10-K y 10-Q. Un dato que falta queda "sin dato": no suma ni resta.
-- Cualquier ticker que presente 10-K se abre en `/acciones/TICKER`. ETFs y empresas extranjeras (20-F) no.
-- **En Vercel** la SEC rechaza los pedidos (403). Ahí se usa la copia de `lib/data/sec-facts.json`. Hay que correr `npm run update:facts` y commitear después de cada temporada de balances (cada 3 meses) o al sumar una acción a la lista. La fecha del balance se ve en cada ficha. El buscador de otros tickers no anda en producción mientras la SEC rechace.
+- Cualquier acción de EE.UU. se abre en `/acciones/TICKER`, también las extranjeras que cotizan ahí (20-F). ETFs no. Las que solo están en Yahoo traen 4 años de historia, así que algunos criterios de la segunda opinión quedan sin dato. Los montos en otra moneda se pasan a dólares con el cambio del mes de cada balance.
+- **En Vercel** la SEC rechaza los pedidos (403). Ahí se usa la copia de `lib/data/sec-facts.json` (891 empresas del S&P 500 y 400) y, cuando sale un trimestre nuevo, se le suma el de Yahoo. Si las dos fuentes no miden igual los años que comparten, queda la copia de la SEC. La ficha muestra la fecha y la fuente del balance.
+- `npm run update:facts` renueva las copias de la lista; con `-- --todas`, las de todas las empresas. Alcanza con correrlo una vez por año o al sumar una acción a la lista.
 - La SEC pide que los servidores se identifiquen con un contacto: se puede cargar en `SEC_USER_AGENT` (por ejemplo `nombre-app contacto@dominio.com`). Sin probar si eso alcanza para Vercel.
 - La primera carga baja varios MB por empresa y tarda cerca de un minuto; después sale de la caché.
 

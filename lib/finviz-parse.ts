@@ -6,16 +6,21 @@ export interface FinvizFacts {
   /** % de las acciones en manos de fondos e instituciones. */
   institutional: number | null;
   debtToEquity: number | null;
+  /** Acciones equivalentes a la que cotiza en EE.UU.: capitalización ÷ precio. */
+  shares?: number | null;
 }
 
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; stock-fundamentals-viewer)" };
+
+const UNITS: Record<string, number | undefined> = { M: 1e6, B: 1e9, T: 1e12 };
 
 function readCell(html: string, label: string): number | null {
   const start = html.indexOf(">" + label + "<");
   if (start < 0) return null;
   const cell = /<b>(.*?)<\/b>/.exec(html.slice(start, start + 500));
-  const value = Number.parseFloat((cell?.[1] ?? "").replace(/<[^>]*>|,/g, ""));
-  return Number.isFinite(value) ? value : null;
+  const text = (cell?.[1] ?? "").replace(/<[^>]*>|,/g, "").trim();
+  const value = Number.parseFloat(text);
+  return Number.isFinite(value) ? value * (UNITS[text.slice(-1)] ?? 1) : null;
 }
 
 /** Finviz reparte a los fondos entre las clases de acción: hay que sumarlas. */
@@ -37,5 +42,11 @@ async function downloadPage(ticker: string, init: RequestInit): Promise<FinvizFa
   if (!response.ok) throw new Error("Finviz " + response.status);
   const html = await response.text();
   if (!html.includes(">Inst Own<")) throw new Error("Finviz: la ficha cambió de formato");
-  return { institutional: readCell(html, "Inst Own"), debtToEquity: readCell(html, "Debt/Eq") };
+  const cap = readCell(html, "Market Cap");
+  const price = readCell(html, "Price");
+  return {
+    institutional: readCell(html, "Inst Own"),
+    debtToEquity: readCell(html, "Debt/Eq"),
+    shares: cap && price ? cap / price : null,
+  };
 }

@@ -11,12 +11,16 @@ export interface ShareCount extends DatedValue {
   filed: string;
 }
 
-/** Lo que se saca de los balances de la SEC, ya resumido. Montos en USD. */
+export type BalanceSource = "SEC" | "Yahoo" | "SEC y Yahoo";
+
+/** Lo que se saca de los balances, ya resumido. Montos en USD. */
 export interface CompanyFacts {
   name: string;
   industry: string;
   /** Bancos y aseguradoras: deuda, margen bruto y capex no significan lo mismo. */
   financial: boolean;
+  /** De dónde sale el balance; sin valor es la SEC. */
+  source?: BalanceSource;
   /** Cierre del último trimestre presentado. */
   asOf: string;
   revenueTtm: DatedValue | null;
@@ -74,6 +78,7 @@ export interface StockRow {
   /** Fracción negativa: −0,42 = 42 % abajo del máximo histórico. */
   drawdown: number;
   asOf: string;
+  source: BalanceSource;
   marketCapM: number | null;
   pe: number | null;
   freeCashYield: number | null;
@@ -91,4 +96,10 @@ export interface StockRow {
 export interface StockCandles {
   weekly: Candle[];
   daily: Candle[];
+}
+
+/** Resultado del buscador. */
+export interface StockMatch {
+  ticker: string;
+  name: string;
 }
