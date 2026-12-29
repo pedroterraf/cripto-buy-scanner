@@ -14,13 +14,22 @@ interface YahooChart {
     chartPreviousClose?: number;
   };
   timestamp?: number[];
-  events?: { splits?: Record<string, { date: number; numerator: number; denominator: number }> };
+  events?: {
+    splits?: Record<string, { date: number; numerator: number; denominator: number }>;
+    dividends?: Record<string, { date: number; amount: number }>;
+  };
   indicators: { quote: Array<Record<"open" | "high" | "low" | "close", Array<number | null>>> };
 }
 
 export interface Split {
   date: string;
   ratio: number;
+}
+
+/** Por acción, ajustado por splits, en la moneda en que cotiza. */
+export interface Dividend {
+  date: string;
+  amount: number;
 }
 
 export interface Quote {
@@ -73,13 +82,15 @@ export async function fetchQuote(ticker: string): Promise<Quote> {
   };
 }
 
-/** Todo el historial semanal, ajustado por splits. */
-export async function fetchWeekly(ticker: string): Promise<{ candles: Candle[]; splits: Split[] }> {
+/** Todo el historial semanal, ajustado por splits, con sus splits y dividendos. */
+export async function fetchWeekly(
+  ticker: string,
+): Promise<{ candles: Candle[]; splits: Split[]; dividends: Dividend[] }> {
   // period2 fijo por hora: la URL es la clave de la caché.
   const hour = Math.ceil(Date.now() / 3_600_000) * 3600;
   const chart = await fetchChart(
     ticker,
-    "period1=0&period2=" + hour + "&interval=1wk&events=split",
+    "period1=0&period2=" + hour + "&interval=1wk&events=div%7Csplit",
     HISTORY_REVALIDATE_SECONDS,
   );
   return {
@@ -88,6 +99,10 @@ export async function fetchWeekly(ticker: string): Promise<{ candles: Candle[]; 
       date: day(split.date),
       ratio: split.numerator / split.denominator,
     })),
+    dividends: Object.values(chart.events?.dividends ?? {})
+      .filter((item) => item.amount > 0)
+      .map((item) => ({ date: day(item.date), amount: item.amount }))
+      .sort((a, b) => a.date.localeCompare(b.date)),
   };
 }
 

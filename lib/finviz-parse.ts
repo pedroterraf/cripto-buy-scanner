@@ -34,13 +34,29 @@ export async function downloadFinviz(ticker: string, init: RequestInit = {}): Pr
   return { ...facts, institutional: Math.round((facts.institutional + rest) * 100) / 100 };
 }
 
-async function downloadPage(ticker: string, init: RequestInit): Promise<FinvizFacts> {
+async function downloadHtml(ticker: string, init: RequestInit): Promise<string> {
   const response = await fetch("https://finviz.com/stock?t=" + encodeURIComponent(ticker), {
     ...init,
     headers: HEADERS,
   });
   if (!response.ok) throw new Error("Finviz " + response.status);
-  const html = await response.text();
+  return response.text();
+}
+
+const ENTITIES: Record<string, string | undefined> = { amp: "&", quot: '"', "#39": "'", "#x27": "'", lt: "<", gt: ">" };
+
+/** Qué hace la empresa, en inglés. */
+export async function downloadDescription(ticker: string, init: RequestInit = {}): Promise<string | null> {
+  const bio = /quote_profile-bio">([\s\S]*?)<\/div>/.exec(await downloadHtml(ticker, init))?.[1];
+  const text = bio
+    ?.replace(/<[^>]*>/g, "")
+    .replace(/&(#?\w+);/g, (whole, name: string) => ENTITIES[name] ?? whole)
+    .trim();
+  return text || null;
+}
+
+async function downloadPage(ticker: string, init: RequestInit): Promise<FinvizFacts> {
+  const html = await downloadHtml(ticker, init);
   if (!html.includes(">Inst Own<")) throw new Error("Finviz: la ficha cambió de formato");
   const cap = readCell(html, "Market Cap");
   const price = readCell(html, "Price");

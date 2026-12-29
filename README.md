@@ -78,11 +78,15 @@ La nota de cada empresa sale de los 6 fundamentales de los videos; aparte muestr
 | Balances | SEC, XBRL company facts; si no responde, copia de la SEC más el último trimestre de Yahoo | 12 h / 3 h |
 | Buscador por ticker o nombre | Yahoo Finance | memoria |
 | Instituciones y deuda/patrimonio | Finviz (ficha pública) | 1 día; copia en `lib/data/finviz.json` si no responde |
+| Dividendos y rubro | Yahoo Finance | 1 h / memoria |
+| Ganancia, dividendos y recompras de 12 meses | Yahoo Finance | 3 h |
+| Qué hace la empresa | `lib/stocks-about.ts`, a mano; si no está en la lista, Finviz en inglés | 1 día |
 | Tesoro a 10 años | FRED `DGS10` | 6 h |
 
 - Los 6 fundamentales (grupo `clase` en `CRITERIA`): capitalización ≥ US$ 32 mil M, deuda/patrimonio ≤ 0,6, instituciones ≥ 60%, y ventas, ganancia neta y caja en alza. 6 de 6 es excelente; 5 de 6, buena.
 - "En alza" es más que hace 5 años (o el año más viejo que haya, 3 como mínimo) y más que el promedio de los 3 cierres previos (`lib/stocks-trend.ts`).
 - La lista salió de evaluar todo el S&P 500 y el S&P 400 el 28/12/2026 y las extranjeras grandes el 29/12/2026, más otras conocidas. "Compra hasta" es el valor estimado menos 25%.
+- La ficha muestra rubro, qué hace, cómo suele irle en una recesión y qué hace con lo que gana (`/api/acciones/TICKER/perfil`, `lib/stocks-profile.ts`). Lo de la recesión es una clasificación propia por rubro (`lib/stocks-sectors.ts`), acompañada de cuánto cayó la acción en 2008 y 2020. Al sumar una acción a la lista hay que describirla en `lib/stocks-about.ts`: si falta, no compila.
 - La lista, los umbrales y los supuestos del valor estimado están en `lib/stocks-config.ts`; la elección de la fuente de balances, en `lib/sec.ts` (SEC: `lib/sec-facts.ts`; Yahoo: `lib/yahoo-facts.ts`); las cuentas, en `lib/stocks.ts`.
 - Los balances son de los últimos 12 meses y solo se leen de 10-K y 10-Q. Un dato que falta queda "sin dato": no suma ni resta.
 - Cualquier acción de EE.UU. se abre en `/acciones/TICKER`, también las extranjeras que cotizan ahí (20-F). ETFs no. Las que solo están en Yahoo traen 4 años de historia, así que algunos extras quedan sin dato; si esos criterios podrían cambiar el veredicto, dice "Datos insuficientes". La cantidad de acciones de esas empresas sale de Finviz (capitalización ÷ precio), porque Yahoo cuenta las locales. Los montos en otra moneda se pasan a dólares con el cambio del mes de cada balance.

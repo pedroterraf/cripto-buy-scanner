@@ -210,6 +210,58 @@ export async function downloadYahooFacts(ticker: string): Promise<CompanyFacts> 
   };
 }
 
+/** Rubro según Yahoo, en inglés. */
+export async function fetchIndustry(ticker: string): Promise<{ sector: string | null; industry: string | null } | null> {
+  const quote = (await searchQuotes(ticker)).find((item) => item.symbol === ticker);
+  return quote ? { sector: quote.sector ?? null, industry: quote.industry ?? null } : null;
+}
+
+export interface CashReturned {
+  asOf: string;
+  netIncome: number;
+  dividends: number | null;
+  buybacks: number | null;
+  investment: number | null;
+}
+
+/** Lo que ganó y lo que devolvió a los accionistas en 12 meses, en dólares. */
+export async function fetchCashReturned(ticker: string): Promise<CashReturned | null> {
+  const names = ["NetIncome", "CashDividendsPaid", "CommonStockDividendPaid", "RepurchaseOfCapitalStock", "CapitalExpenditure"];
+  const today = Math.ceil(Date.now() / 86_400_000) * 86_400;
+  const body = await yahooJson<{ timeseries: { result?: Array<Record<string, unknown> & { meta: { type: string[] } }> } }>(
+    TIMESERIES_URL +
+      encodeURIComponent(ticker) +
+      "?type=" +
+      names.map((name) => "trailing" + name).join(",") +
+      "&period1=1262304000&period2=" +
+      today,
+    3 * 60 * 60,
+  );
+  const latest = new Map<string, YahooPoint>();
+  for (const item of body.timeseries.result ?? []) {
+    const points = ((item[item.meta.type[0]] as Array<YahooPoint | null> | undefined) ?? []).filter(
+      (point): point is YahooPoint => Number.isFinite(point?.reportedValue?.raw),
+    );
+    const last = points.sort((a, b) => a.asOfDate.localeCompare(b.asOfDate)).at(-1);
+    if (last) latest.set(item.meta.type[0], last);
+  }
+  const income = latest.get("trailingNetIncome");
+  if (!income) return null;
+  const dollars = await toDollars(income.currencyCode);
+  /** Solo si es del mismo cierre. Las salidas de plata vienen en negativo. */
+  const paid = (name: string) => {
+    const point = latest.get("trailing" + name);
+    return point?.asOfDate === income.asOfDate ? Math.abs(dollars(point.reportedValue.raw, point.asOfDate)) : null;
+  };
+  return {
+    asOf: income.asOfDate,
+    netIncome: dollars(income.reportedValue.raw, income.asOfDate),
+    dividends: paid("CashDividendsPaid") ?? paid("CommonStockDividendPaid"),
+    buybacks: paid("RepurchaseOfCapitalStock"),
+    investment: paid("CapitalExpenditure"),
+  };
+}
+
 const daysApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
 
 /** ¿Las dos fuentes cuentan lo mismo en los años que comparten? */

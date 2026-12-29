@@ -98,6 +98,47 @@ export interface StockCandles {
   daily: Candle[];
 }
 
+/** Cómo suele irle a este tipo de negocio en una recesión. */
+export interface Recession {
+  level: "beneficia" | "resiste" | "medio" | "sufre";
+  why: string;
+}
+
+/** Fracciones negativas: −0,58 = cayó 58 %. */
+export interface CrisisFall {
+  label: string;
+  fall: number;
+  market: number;
+}
+
+/** Qué hace con lo que gana. Montos en USD de los últimos 12 meses informados. */
+export interface StockPayout {
+  /** null si no se pudo leer si recompra y no paga dividendos. */
+  policy: "ambas" | "dividendos" | "recompras" | "ninguna" | null;
+  dividendYield: number;
+  /** Sin los pagos extraordinarios, que van aparte. */
+  dividendPerShare: number;
+  specialPerShare: number;
+  paymentsPerYear: number;
+  yearsPaying: number;
+  lastDividend: string | null;
+  asOf: string | null;
+  netIncome: number | null;
+  dividends: number | null;
+  buybacks: number | null;
+  investment: number | null;
+}
+
+export interface StockProfile {
+  sector: string | null;
+  industry: string | null;
+  recession: Recession | null;
+  about: string | null;
+  aboutLanguage: "es" | "en";
+  crises: CrisisFall[];
+  payout: StockPayout | null;
+}
+
 /** Resultado del buscador. */
 export interface StockMatch {
   ticker: string;

@@ -40,6 +40,7 @@ export function StocksScanner() {
   const [level, setLevel] = useState<0 | 5 | 6>(6);
   const [deepOnly, setDeepOnly] = useState(false);
   const [cheapOnly, setCheapOnly] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const rows = useMemo(
     () => WATCHLIST.map((ticker) => entries[ticker]?.row).filter((row): row is StockRow => Boolean(row)),
@@ -84,6 +85,12 @@ export function StocksScanner() {
       })
     : "Sin datos";
   const shown = selected ?? sheetRow;
+  const applied = [
+    level === 6 ? "6 de 6" : level === 5 ? "5 o más" : "Todas",
+    deepOnly ? "≥30% abajo" : "",
+    cheapOnly ? "baratas" : "",
+    sort === "caida" ? "más caída" : "más fundamentales",
+  ].filter(Boolean).join(" · ");
 
   return (
     <>
@@ -127,7 +134,25 @@ export function StocksScanner() {
             </div>
           </section>
           <TickerSearch />
-          <div className="wait-sort stk-sort" role="group" aria-label="Ordenar y filtrar">
+          <button
+            type="button"
+            className="stk-filter-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="stk-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <b>Filtros</b>
+            <span>{applied}</span>
+            <strong>{rows.length ? listed.length : "—"}</strong>
+            <i aria-hidden="true">{filtersOpen ? "▴" : "▾"}</i>
+          </button>
+          <div
+            id="stk-filters"
+            className="wait-sort stk-sort"
+            role="group"
+            aria-label="Ordenar y filtrar"
+            hidden={!filtersOpen}
+          >
             <button type="button" aria-pressed={sort === "caida"} onClick={() => setSort("caida")}>
               Más caída
             </button>

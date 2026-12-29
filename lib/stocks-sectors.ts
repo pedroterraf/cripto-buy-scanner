@@ -1,0 +1,175 @@
+// Rubro en español y cómo suele irle en una recesión. La clasificación es
+// general, por tipo de negocio: los nombres en inglés son los de Yahoo.
+
+import type { Recession } from "@/lib/stocks-types";
+
+export const RECESSION_LABEL: Record<Recession["level"], string> = {
+  beneficia: "Puede beneficiarse",
+  resiste: "Suele resistir",
+  medio: "Impacto intermedio",
+  sufre: "Suele sufrir",
+};
+
+const PROFILES = {
+  oro: ["beneficia", "En las crisis muchos compran oro como refugio y su precio suele subir. En el pánico inicial estas acciones igual pueden caer."],
+  barato: ["beneficia", "Cuando la plata no alcanza, la gente busca precios bajos y compra más en este tipo de cadenas."],
+  volatilidad: ["beneficia", "Gana por cada operación, y cuando hay miedo en el mercado se opera más."],
+  consumo: ["resiste", "Vende cosas de todos los días: la gente las sigue comprando aunque gane menos."],
+  comidaRapida: ["resiste", "Es de las salidas más baratas: muchos la eligen en lugar de un restaurante más caro."],
+  salud: ["resiste", "Los tratamientos no se dejan por una recesión, y suelen pagarlos los seguros o el Estado."],
+  equipoMedico: ["resiste", "La salud se sigue atendiendo, aunque algunas operaciones, estudios y compras de equipos se postergan."],
+  defensa: ["resiste", "Vive en buena parte de contratos de gobiernos, que no se cortan de un día para el otro."],
+  servicios: ["resiste", "Es un servicio que se sigue pagando todos los meses, aun con menos plata."],
+  seguros: ["resiste", "Los seguros se siguen pagando. El riesgo está en sus inversiones, que pueden perder valor."],
+  conglomerado: ["resiste", "Tiene seguros, energía, trenes y mucha caja para comprar barato. Sus negocios industriales sí lo sienten."],
+  entretenimiento: ["medio", "Un abono barato se suele mantener, pero cae la publicidad y algunos lo dan de baja."],
+  software: ["medio", "Sus clientes pagan abonos y no los cortan fácil, pero demoran las compras nuevas."],
+  datos: ["medio", "Vende abonos que se renuevan aun en crisis, pero sus clientes del mundo financiero recortan gastos."],
+  calificadora: ["medio", "Los abonos de datos la sostienen, pero en una crisis se emite menos deuda y califica menos."],
+  pagos: ["medio", "Cobra una parte de cada compra: si se consume menos, gana menos. No presta la plata, así que no sufre la morosidad."],
+  ecommerce: ["medio", "La gente compra menos cosas no esenciales, aunque busca precios en internet."],
+  inmuebles: ["medio", "Los contratos de alquiler la sostienen, pero depende de la ocupación y de las tasas de interés."],
+  empleo: ["sufre", "Cobra según cuántos empleados tienen sus clientes: con más despidos, factura menos."],
+  consultoria: ["sufre", "Las empresas postergan los proyectos que no son urgentes."],
+  publicidad: ["sufre", "Vive de la publicidad, uno de los primeros gastos que las empresas recortan."],
+  bancos: ["sufre", "Más gente y empresas dejan de pagar sus préstamos, y se piden menos créditos nuevos."],
+  fondos: ["sufre", "Cobra sobre la plata que administra: si caen los mercados, cobra menos."],
+  chips: ["sufre", "Es un negocio de ciclos: cuando se frena la demanda, bajan los pedidos y los precios."],
+  tecnologia: ["sufre", "Empresas y personas estiran la vida de los equipos que ya tienen."],
+  energia: ["sufre", "Con menos actividad se consume menos combustible y suele bajar el precio del petróleo."],
+  materiales: ["sufre", "Depende de la construcción y la industria, que frenan rápido."],
+  industria: ["sufre", "Sus clientes son empresas que, ante la duda, postergan compras e inversiones."],
+  transporte: ["sufre", "Si se produce y se compra menos, hay menos carga para mover."],
+  gustos: ["sufre", "Vende cosas que se pueden postergar cuando la plata no alcanza."],
+  viajes: ["sufre", "Los viajes son de los primeros gastos que la gente recorta."],
+} as const satisfies Record<string, readonly [Recession["level"], string]>;
+
+type Profile = keyof typeof PROFILES;
+
+const SECTORS: Record<string, [string, Profile] | undefined> = {
+  Technology: ["Tecnología", "tecnologia"],
+  "Communication Services": ["Comunicación y medios", "entretenimiento"],
+  "Consumer Cyclical": ["Consumo no esencial", "gustos"],
+  "Consumer Defensive": ["Consumo básico", "consumo"],
+  Healthcare: ["Salud", "salud"],
+  "Financial Services": ["Finanzas", "bancos"],
+  Industrials: ["Industria", "industria"],
+  Energy: ["Energía", "energia"],
+  "Basic Materials": ["Materiales", "materiales"],
+  Utilities: ["Servicios públicos", "servicios"],
+  "Real Estate": ["Inmuebles", "inmuebles"],
+};
+
+/** Las que no están usan el rubro general de arriba. */
+const INDUSTRIES: Record<string, [string, Profile] | undefined> = {
+  Semiconductors: ["Chips", "chips"],
+  "Semiconductor Equipment & Materials": ["Máquinas para fabricar chips", "chips"],
+  "Software—Infrastructure": ["Software para empresas", "software"],
+  "Software—Application": ["Software", "software"],
+  "Information Technology Services": ["Consultoría tecnológica", "consultoria"],
+  "Computer Hardware": ["Equipos informáticos", "tecnologia"],
+  "Consumer Electronics": ["Electrónica de consumo", "tecnologia"],
+  "Communication Equipment": ["Equipos de redes", "tecnologia"],
+  "Electronic Components": ["Componentes electrónicos", "industria"],
+  "Scientific & Technical Instruments": ["Instrumentos de medición", "industria"],
+  "Internet Content & Information": ["Plataformas de internet", "publicidad"],
+  "Advertising Agencies": ["Publicidad", "publicidad"],
+  Entertainment: ["Entretenimiento", "entretenimiento"],
+  "Electronic Gaming & Multimedia": ["Videojuegos", "entretenimiento"],
+  "Telecom Services": ["Telefonía e internet", "servicios"],
+  "Internet Retail": ["Comercio online", "ecommerce"],
+  "Auto Manufacturers": ["Autos", "gustos"],
+  "Auto Parts": ["Autopartes", "gustos"],
+  "Auto & Truck Dealerships": ["Venta de autos", "gustos"],
+  Restaurants: ["Restaurantes", "gustos"],
+  "Travel Services": ["Viajes", "viajes"],
+  Lodging: ["Hoteles", "viajes"],
+  "Resorts & Casinos": ["Casinos y complejos turísticos", "viajes"],
+  Airlines: ["Aerolíneas", "viajes"],
+  "Home Improvement Retail": ["Materiales para el hogar", "gustos"],
+  "Footwear & Accessories": ["Calzado", "gustos"],
+  "Apparel Retail": ["Ropa", "gustos"],
+  "Apparel Manufacturing": ["Ropa", "gustos"],
+  "Luxury Goods": ["Lujo", "gustos"],
+  "Residential Construction": ["Construcción de casas", "gustos"],
+  "Discount Stores": ["Supermercados de descuento", "barato"],
+  "Grocery Stores": ["Supermercados", "consumo"],
+  "Beverages—Non-Alcoholic": ["Bebidas sin alcohol", "consumo"],
+  "Beverages—Brewers": ["Cerveza", "consumo"],
+  "Beverages—Wineries & Distilleries": ["Bebidas alcohólicas", "consumo"],
+  "Household & Personal Products": ["Limpieza y cuidado personal", "consumo"],
+  "Packaged Foods": ["Alimentos", "consumo"],
+  Confectioners: ["Golosinas", "consumo"],
+  Tobacco: ["Tabaco", "consumo"],
+  "Drug Manufacturers—General": ["Laboratorios", "salud"],
+  "Drug Manufacturers—Specialty & Generic": ["Laboratorios", "salud"],
+  Biotechnology: ["Biotecnología", "salud"],
+  "Healthcare Plans": ["Seguros de salud", "salud"],
+  "Medical Distribution": ["Distribución de medicamentos", "salud"],
+  "Medical Devices": ["Equipos médicos", "equipoMedico"],
+  "Medical Instruments & Supplies": ["Equipos médicos", "equipoMedico"],
+  "Diagnostics & Research": ["Diagnóstico e investigación", "equipoMedico"],
+  "Medical Care Facilities": ["Hospitales y clínicas", "salud"],
+  "Health Information Services": ["Software para salud", "software"],
+  "Insurance—Property & Casualty": ["Seguros de auto, casa y empresas", "seguros"],
+  "Insurance—Diversified": ["Seguros", "seguros"],
+  "Insurance—Life": ["Seguros de vida", "seguros"],
+  "Insurance—Reinsurance": ["Reaseguros", "seguros"],
+  "Insurance Brokers": ["Corredores de seguros", "seguros"],
+  "Financial Data & Stock Exchanges": ["Bolsas y datos financieros", "datos"],
+  "Asset Management": ["Administración de inversiones", "fondos"],
+  "Capital Markets": ["Bancos de inversión", "fondos"],
+  "Credit Services": ["Tarjetas y pagos", "bancos"],
+  "Banks—Diversified": ["Bancos", "bancos"],
+  "Banks—Regional": ["Bancos", "bancos"],
+  "Aerospace & Defense": ["Aviación y defensa", "defensa"],
+  "Specialty Industrial Machinery": ["Maquinaria industrial", "industria"],
+  "Farm & Heavy Construction Machinery": ["Maquinaria pesada", "industria"],
+  "Industrial Distribution": ["Insumos para la industria", "industria"],
+  "Engineering & Construction": ["Ingeniería y construcción", "industria"],
+  "Specialty Business Services": ["Servicios para empresas", "industria"],
+  "Waste Management": ["Residuos", "servicios"],
+  Railroads: ["Trenes de carga", "transporte"],
+  Trucking: ["Camiones", "transporte"],
+  "Integrated Freight & Logistics": ["Envíos y logística", "transporte"],
+  "Marine Shipping": ["Transporte marítimo", "transporte"],
+  "Oil & Gas Integrated": ["Petróleo y gas", "energia"],
+  "Oil & Gas E&P": ["Producción de petróleo y gas", "energia"],
+  "Oil & Gas Refining & Marketing": ["Refinerías", "energia"],
+  "Oil & Gas Equipment & Services": ["Servicios petroleros", "energia"],
+  "Oil & Gas Midstream": ["Oleoductos y gasoductos", "servicios"],
+  Gold: ["Oro", "oro"],
+  Silver: ["Plata", "materiales"],
+  Copper: ["Cobre", "materiales"],
+  Steel: ["Acero", "materiales"],
+  "Specialty Chemicals": ["Químicos y pinturas", "materiales"],
+  "Agricultural Inputs": ["Insumos para el campo", "materiales"],
+};
+
+/** Donde el rubro de Yahoo engaña: American Express presta, Visa no. */
+const EXCEPTIONS: Record<string, Profile | undefined> = {
+  V: "pagos", MA: "pagos", PYPL: "pagos",
+  MCO: "calificadora", SPGI: "calificadora",
+  CBOE: "volatilidad", CME: "volatilidad", ICE: "volatilidad", NDAQ: "volatilidad",
+  ADP: "empleo", PAYX: "empleo", PAYC: "empleo",
+  "BRK-B": "conglomerado", "BRK-A": "conglomerado",
+  MCD: "comidaRapida", YUM: "comidaRapida",
+  SPOT: "entretenimiento", DASH: "gustos",
+};
+
+export function sectorOf(
+  ticker: string,
+  sector: string | null,
+  industry: string | null,
+): { sector: string | null; industry: string | null; recession: Recession | null } {
+  const general = sector ? SECTORS[sector] : undefined;
+  const detail = industry ? INDUSTRIES[industry.replace(" - ", "—")] : undefined;
+  const family = industry?.startsWith("REIT") ? "Alquiler de propiedades" : industry?.startsWith("Utilities") ? "Luz, gas y agua" : null;
+  const key = EXCEPTIONS[ticker] ?? detail?.[1] ?? general?.[1];
+  const profile = key && PROFILES[key];
+  return {
+    sector: general?.[0] ?? null,
+    industry: detail?.[0] ?? family,
+    recession: profile ? { level: profile[0], why: profile[1] } : null,
+  };
+}

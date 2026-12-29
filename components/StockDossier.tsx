@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useEscape } from "@/components/AppShell";
 import { StockChart } from "@/components/StockChart";
 import { corePassed, DrawdownBar, gradeText, PriceZones, STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
+import { StockProfile } from "@/components/StockProfile";
 import { useStocks } from "@/components/StocksShell";
 import {
   formatMultiple,
@@ -122,7 +123,6 @@ export function StockDossier({ ticker }: { ticker: string }) {
           <div className="stk-dossier">
             <section className="stk-hero">
               <div>
-                <p className="dossier-kicker">{row.industry}</p>
                 <h2>{row.name}</h2>
                 <p className="stk-price">
                   US$ {formatPrice(row.price, 2)}
@@ -150,6 +150,7 @@ export function StockDossier({ ticker }: { ticker: string }) {
                 ) : null}
               </div>
             </section>
+            <StockProfile ticker={ticker} />
             <Facts row={row} />
             <Criteria row={row} />
             <div className="stk-chart-box">
