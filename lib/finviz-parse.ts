@@ -8,6 +8,8 @@ export interface FinvizFacts {
   debtToEquity: number | null;
   /** Acciones equivalentes a la que cotiza en EE.UU.: capitalización ÷ precio. */
   shares?: number | null;
+  /** Dividendos por acción de los últimos 12 meses, extraordinarios incluidos. */
+  dividends?: number | null;
 }
 
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; stock-fundamentals-viewer)" };
@@ -64,5 +66,6 @@ async function downloadPage(ticker: string, init: RequestInit): Promise<FinvizFa
     institutional: readCell(html, "Inst Own"),
     debtToEquity: readCell(html, "Debt/Eq"),
     shares: cap && price ? cap / price : null,
+    dividends: readCell(html, "Dividend TTM"),
   };
 }

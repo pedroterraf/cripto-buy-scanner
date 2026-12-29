@@ -46,6 +46,12 @@ export const LIMITS = {
   marginOfSafety: 0.25,
 } as const;
 
+/**
+ * Su caja operativa incluye la plata que los clientes dejan en la billetera
+ * (Mercado Pago): no es del dueño, y con ella el valor estimado sale inflado.
+ */
+export const HOLDS_CUSTOMER_CASH: string[] = ["MELI", "SE"];
+
 /** Supuestos del valor intrínseco (flujo de caja descontado a 10 años). */
 export const DCF = { discount: 0.1, maxGrowth: 0.15, terminal: 0.03 } as const;
 

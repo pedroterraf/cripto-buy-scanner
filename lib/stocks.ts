@@ -11,6 +11,7 @@ import {
   DCF,
   FAIR_QUALITY,
   GOOD_QUALITY,
+  HOLDS_CUSTOMER_CASH,
   LIMITS,
   MIN_QUALITY_MEASURED,
 } from "@/lib/stocks-config";
@@ -88,6 +89,7 @@ interface Market {
   splits: Split[];
   treasury10y: number | null;
   finviz: FinvizFacts;
+  customerCash?: boolean;
 }
 
 export function evaluateStock(facts: CompanyFacts, market: Market) {
@@ -104,7 +106,7 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
   const marketCap = shares ? shares * market.price : null;
   const capex = facts.capexTtm?.value ?? null;
   const freeCash =
-    !facts.financial && facts.cashFlowTtm && capex != null ? facts.cashFlowTtm.value - capex : null;
+    !facts.financial && !market.customerCash && facts.cashFlowTtm && capex != null ? facts.cashFlowTtm.value - capex : null;
 
   const rawGrowth = yearlyGrowth(facts.freeCashYears) ?? yearlyGrowth(facts.netIncomeYears) ?? 0;
   const growth = Math.min(DCF.maxGrowth, Math.max(0, rawGrowth));
@@ -347,7 +349,7 @@ export async function buildStock(ticker: string): Promise<StockRow> {
     asOf: facts.asOf,
     source: facts.source ?? "SEC",
     treasury10y,
-    ...evaluateStock(facts, { price: quote.price, splits: weekly.splits, treasury10y, finviz }),
+    ...evaluateStock(facts, { price: quote.price, splits: weekly.splits, treasury10y, finviz, customerCash: HOLDS_CUSTOMER_CASH.includes(ticker) }),
   };
 }
 

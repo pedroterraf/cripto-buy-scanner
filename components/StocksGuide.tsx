@@ -107,6 +107,10 @@ export function StocksGuide() {
                 Si una empresa no informa su deuda o su margen bruto en la SEC, se usa un límite seguro: todo lo que
                 debe o el margen operativo. Solo sirve para aprobar, nunca para reprobar.
               </li>
+              <li>
+                A Mercado Libre no se le calcula valor estimado: su caja incluye plata que los clientes tienen en
+                Mercado Pago.
+              </li>
               <li>Si falta un dato se muestra como sin dato y no suma ni resta.</li>
               <li>No es asesoramiento financiero.</li>
             </ul>

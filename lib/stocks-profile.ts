@@ -1,7 +1,7 @@
 // Solo servidor. Ficha de la empresa: rubro, qué hace, cómo le fue en las
 // crisis y qué hace con lo que gana.
 
-import { fetchDescription } from "@/lib/finviz";
+import { fetchDescription, fetchFinviz } from "@/lib/finviz";
 import { aboutOf } from "@/lib/stocks-about";
 import { sectorOf } from "@/lib/stocks-sectors";
 import type { CrisisFall, StockPayout, StockProfile } from "@/lib/stocks-types";
@@ -45,19 +45,23 @@ const MIN_BUYBACK_SHARE = 0.02;
 /** Un pago de más del triple que el habitual es extraordinario. */
 const SPECIAL_TIMES = 3;
 
-function payoutOf(dividends: Dividend[], price: number, cash: CashReturned | null): StockPayout {
+function payoutOf(dividends: Dividend[], price: number, cash: CashReturned | null, checked: number | null): StockPayout {
   const now = new Date();
   const since = new Date(now.getTime() - 365 * DAY_MS).toISOString().slice(0, 10);
   const lastYear = dividends.filter((item) => item.date > since);
   const usual = lastYear.map((item) => item.amount).sort((a, b) => a - b)[Math.floor((lastYear.length - 1) / 2)] ?? 0;
   const regular = lastYear.filter((item) => item.amount <= usual * SPECIAL_TIMES);
   const total = (items: Dividend[]) => items.reduce((sum, item) => sum + item.amount, 0);
-  const perShare = total(regular);
+  // Yahoo saltea pagos cuando la acción cambió de mercado (AstraZeneca). Si
+  // Finviz cuenta más, vale Finviz.
+  const incomplete = checked != null && checked > total(lastYear) * 1.05;
+  const perShare = incomplete ? checked : total(regular);
   const buybacks = cash?.buybacks ?? null;
   const base = {
     dividendYield: perShare / price,
     dividendPerShare: perShare,
-    specialPerShare: total(lastYear) - perShare,
+    specialPerShare: incomplete ? 0 : total(lastYear) - perShare,
+    incomplete,
     paymentsPerYear: regular.length,
     yearsPaying: yearsPaying(dividends, now),
     lastDividend: dividends.at(-1)?.date ?? null,
@@ -77,11 +81,12 @@ function payoutOf(dividends: Dividend[], price: number, cash: CashReturned | nul
 export async function buildProfile(ticker: string): Promise<StockProfile> {
   const about = aboutOf(ticker);
   // Cada parte se muestra sola: que falle una no tapa las otras.
-  const [names, weekly, quote, cash, english] = await Promise.all([
+  const [names, weekly, quote, cash, finviz, english] = await Promise.all([
     fetchIndustry(ticker).catch(() => null),
     fetchWeekly(ticker).catch(() => null),
     fetchQuote(ticker).catch(() => null),
     fetchCashReturned(ticker).catch(() => null),
+    fetchFinviz(ticker).catch(() => null),
     about ? null : fetchDescription(ticker).catch(() => null),
   ]);
   return {
@@ -89,6 +94,6 @@ export async function buildProfile(ticker: string): Promise<StockProfile> {
     about: about ?? english,
     aboutLanguage: about ? "es" : "en",
     crises: weekly ? crisisFalls(weekly.candles) : [],
-    payout: weekly && quote ? payoutOf(weekly.dividends, quote.price, cash) : null,
+    payout: weekly && quote ? payoutOf(weekly.dividends, quote.price, cash, finviz?.dividends ?? null) : null,
   };
 }

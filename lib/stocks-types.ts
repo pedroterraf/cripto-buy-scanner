@@ -119,6 +119,8 @@ export interface StockPayout {
   /** Sin los pagos extraordinarios, que van aparte. */
   dividendPerShare: number;
   specialPerShare: number;
+  /** A Yahoo le faltan pagos: el total es de Finviz y no se sabe cada cuánto paga. */
+  incomplete: boolean;
   paymentsPerYear: number;
   yearsPaying: number;
   lastDividend: string | null;

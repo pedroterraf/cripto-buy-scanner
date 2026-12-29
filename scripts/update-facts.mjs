@@ -1,5 +1,6 @@
 // Actualiza las copias que se usan cuando la SEC o Finviz no atienden al servidor.
 // Uso: npm run update:facts             → las acciones de la lista
+//      npm run update:facts -- AXP JPM  → solo esas
 //      npm run update:facts -- --todas  → también el resto de las guardadas (unos 15 min)
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -9,12 +10,13 @@ import { WATCHLIST } from "../lib/stocks-config.ts";
 
 const failed = [];
 const everything = process.argv.includes("--todas");
+const only = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
 
 async function update(name, workers, download) {
   const file = new URL("../lib/data/" + name, import.meta.url);
   const before = await readFile(file, "utf8").then(JSON.parse, () => ({ companies: {} }));
   const others = Object.keys(before.companies).filter((ticker) => !WATCHLIST.includes(ticker));
-  const queue = everything ? [...WATCHLIST, ...others] : [...WATCHLIST];
+  const queue = only.length ? [...only] : everything ? [...WATCHLIST, ...others] : [...WATCHLIST];
   const total = queue.length;
   // Si una falla, mejor el dato anterior que perder la empresa.
   const companies = { ...before.companies };
@@ -43,7 +45,7 @@ async function update(name, workers, download) {
 
 const list = await secJson(TICKERS_URL);
 await Promise.all([
-  update("sec-facts.json", 3, (ticker) => downloadFacts(cikOf(list, ticker))),
+  update("sec-facts.json", 2, (ticker) => downloadFacts(cikOf(list, ticker))),
   update("finviz.json", 1, downloadFinviz),
 ]);
 if (failed.length) {

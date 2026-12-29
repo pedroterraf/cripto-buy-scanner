@@ -25,6 +25,8 @@ export class StockNotFoundError extends Error {}
 const TAGS = {
   revenue: [
     "Revenues",
+    // Bancos y tarjetas: va antes que las comisiones, que son solo una parte.
+    "RevenuesNetOfInterestExpense",
     "RevenueFromContractWithCustomerExcludingAssessedTax",
     "RevenueFromContractWithCustomerIncludingAssessedTax",
     "SalesRevenueNet",
@@ -133,8 +135,26 @@ function newest<T extends DatedValue>(values: Array<T | null>): T | null {
   return best;
 }
 
+function sameMeasure(facts: Fact[], others: Fact[]): boolean {
+  const shared = facts.findLast((fact) => others.some((other) => other.start === fact.start && other.end === fact.end));
+  const other = shared && others.find((item) => item.start === shared.start && item.end === shared.end);
+  return Boolean(shared && other && Math.abs(shared.val - other.val) <= Math.abs(shared.val) * 0.01);
+}
+
 function ttm(table: FactTable, tags: readonly string[]): DatedValue | null {
-  return newest(tags.map((tag) => trailingYear(readTag(table, tag, "USD"))));
+  const series = tags.map((tag) => readTag(table, tag, "USD"));
+  return newest(
+    series.map((facts) => {
+      const value = trailingYear(facts);
+      if (value) return value;
+      // Cambió de rubro a mitad de camino (Cummins, 2026): el año sale del
+      // anterior, si los dos dicen lo mismo en el último período que comparten.
+      const previous = series.find((other) => other !== facts && sameMeasure(facts, other));
+      return previous
+        ? trailingYear([...previous.filter((fact) => isYear(span(fact))), ...facts].sort((a, b) => a.end.localeCompare(b.end)))
+        : null;
+    }),
+  );
 }
 
 /** Años fiscales de los 10-K, completando con el rubro siguiente si cambió. */

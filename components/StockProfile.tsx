@@ -51,8 +51,8 @@ function Payout({ payout }: { payout: StockPayout }) {
       {policy ? <p>{POLICY_TEXT[policy]}</p> : null}
       {payout.dividendPerShare > 0 ? (
         <p>
-          Pagó US$ {formatPrice(payout.dividendPerShare, 2)} por acción en el último año,{" "}
-          {frequency(payout.paymentsPerYear)}: rinde {formatPctLevel(payout.dividendYield * 100, 1)} al precio de hoy.
+          Pagó US$ {formatPrice(payout.dividendPerShare, 2)} por acción en el último año
+          {payout.incomplete ? "" : ", " + frequency(payout.paymentsPerYear)}: rinde {formatPctLevel(payout.dividendYield * 100, 1)} al precio de hoy.
           {payout.yearsPaying > 1 ? " Lleva al menos " + payout.yearsPaying + " años seguidos pagando." : ""}
           {payout.specialPerShare > 0
             ? " Además hubo un pago extraordinario de US$ " + formatPrice(payout.specialPerShare, 2) + ", que no suele repetirse."
