@@ -1,19 +1,19 @@
 import { CRITERIA, DCF, LIMITS } from "@/lib/stocks-config";
 
 const GROUPS = [
-  { key: "clase", title: "Los 6 fundamentales" },
-  { key: "calidad", title: "Segunda opinión: calidad" },
-  { key: "precio", title: "Segunda opinión: precio" },
+  { key: "clase", title: "Los 6 fundamentales de los videos" },
+  { key: "calidad", title: "Extras: calidad" },
+  { key: "precio", title: "Extras: precio" },
 ] as const;
 
-/** Ruta /acciones/criterios: qué mide cada criterio y cómo sale el veredicto. */
+/** Ruta /acciones/criterios: qué mide cada criterio y cómo salen la nota y el veredicto. */
 export function StocksGuide() {
   return (
     <div className="project-view">
       <header className="topbar">
         <div>
           <h1>Criterios</h1>
-          <div className="stamp">Los 6 de la clase y una segunda opinión</div>
+          <div className="stamp">Los 6 de los videos y 10 extras</div>
         </div>
       </header>
       <div className="thesis">
@@ -21,13 +21,18 @@ export function StocksGuide() {
           <section>
             <h2>Cómo leerlo</h2>
             <p>
-              La lista se arma con los 6 fundamentales de la clase. Si cumple los 6 es excelente; con 5, buena.
+              La nota de cada empresa sale solo de los 6 fundamentales de los videos. Si cumple los 6 es
+              excelente; con 5, buena; con menos, no llega.
               Un dato que falta no cuenta como cumplido.
             </p>
             <p>
-              Los otros 10 criterios son una segunda opinión, inspirada en las cartas de Buffett: ocho
-              miran la calidad del negocio y dos el precio. De ahí salen el veredicto y la zona de
-              compra, y qué empresas de 5 entraron a la lista. Las que cumplen los 6 entraron todas.
+              Los otros 10 son extras que no están en los videos, inspirados en las cartas de Buffett:
+              ocho miran la calidad del negocio y dos el precio. No cambian la nota. De ahí salen el
+              veredicto de los extras, el valor estimado y “Compra hasta”.
+            </p>
+            <p>
+              La lista junta las que cumplían 6 al armarla, varias de 5 y otras conocidas que no llegan,
+              para poder compararlas.
             </p>
             <p>
               Una acción muy por debajo de su máximo no es barata por eso: puede haber caído porque el
@@ -47,7 +52,7 @@ export function StocksGuide() {
             </section>
           ))}
           <section>
-            <h2>Veredicto</h2>
+            <h2>Veredicto de los extras</h2>
             <ul>
               <li>Buena: cumple al menos 60% de los criterios de calidad que se pudieron medir.</li>
               <li>Regular: entre 40% y 60%. Floja: menos de 40%.</li>
@@ -79,8 +84,16 @@ export function StocksGuide() {
                 lo que se paga en acciones a empleados.
               </li>
               <li>
-                En bancos y aseguradoras varios criterios no aplican. ETFs y empresas extranjeras que no
-                presentan 10-K no se pueden analizar.
+                En bancos y aseguradoras varios extras no aplican, y la deuda/patrimonio casi siempre da alta
+                porque trabajan con plata ajena. Los ETFs no se pueden analizar.
+              </li>
+              <li>
+                Muchas extranjeras no llegan al 60% de instituciones: Finviz cuenta poco de lo que tienen los
+                fondos fuera de EE.UU. Además traen solo 4 años de balances.
+              </li>
+              <li>
+                En las argentinas que informan en pesos la inflación distorsiona las tendencias: tomá ventas,
+                ganancia y caja con pinzas.
               </li>
               <li>
                 Ventas y ganancia comparan los últimos 12 meses con los cierres anteriores; la caja, el último

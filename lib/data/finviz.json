@@ -1,421 +1,136 @@
-{
- "generatedAt": "2026-12-28T06:13:17.168Z",
- "companies": {
-  "NVDA": {
-   "institutional": 72.91,
-   "debtToEquity": 0.15
-  },
-  "GOOGL": {
-   "institutional": 68.77,
-   "debtToEquity": 0.22
-  },
-  "AMZN": {
-   "institutional": 69.85,
-   "debtToEquity": 0.48
-  },
-  "AVGO": {
-   "institutional": 80.4,
-   "debtToEquity": 0.52
-  },
-  "META": {
-   "institutional": 70.31,
-   "debtToEquity": 0.41
-  },
-  "MU": {
-   "institutional": 80.76,
-   "debtToEquity": 0.03
-  },
-  "AMD": {
-   "institutional": 75.32,
-   "debtToEquity": 0.13
-  },
-  "PLTR": {
-   "institutional": 64.84,
-   "debtToEquity": 0.02
-  },
-  "COST": {
-   "institutional": 75.48,
-   "debtToEquity": 0.36
-  },
-  "CVX": {
-   "institutional": 77.57,
-   "debtToEquity": 0.17
-  },
-  "ANET": {
-   "institutional": 73.89,
-   "debtToEquity": 0
-  },
-  "RTX": {
-   "institutional": 83.54,
-   "debtToEquity": 0.56
-  },
-  "CRWD": {
-   "institutional": 78.11,
-   "debtToEquity": 0.14
-  },
-  "AMAT": {
-   "institutional": 86.57,
-   "debtToEquity": 0.28
-  },
-  "LRCX": {
-   "institutional": 89.6,
-   "debtToEquity": 0.27
-  },
-  "ADI": {
-   "institutional": 94.41,
-   "debtToEquity": 0.35
-  },
-  "COP": {
-   "institutional": 88.13,
-   "debtToEquity": 0.35
-  },
-  "FTNT": {
-   "institutional": 72.62,
-   "debtToEquity": 0.22
-  },
-  "MRVL": {
-   "institutional": 81.7,
-   "debtToEquity": 0.29
-  },
-  "CB": {
-   "institutional": 93.36,
-   "debtToEquity": 0.32
-  },
-  "NEM": {
-   "institutional": 82.03,
-   "debtToEquity": 0.16
-  },
-  "GD": {
-   "institutional": 87.89,
-   "debtToEquity": 0.33
-  },
-  "VLO": {
-   "institutional": 87.67,
-   "debtToEquity": 0.39
-  },
-  "PSX": {
-   "institutional": 81.97,
-   "debtToEquity": 0.54
-  },
-  "MNST": {
-   "institutional": 69.85,
-   "debtToEquity": 0
-  },
-  "TRV": {
-   "institutional": 89.73,
-   "debtToEquity": 0.34
-  },
-  "DASH": {
-   "institutional": 82.08,
-   "debtToEquity": 0.31
-  },
-  "EOG": {
-   "institutional": 97.64,
-   "debtToEquity": 0.25
-  },
-  "INTU": {
-   "institutional": 91.94,
-   "debtToEquity": 0.42
-  },
-  "DDOG": {
-   "institutional": 85.62,
-   "debtToEquity": 0.28
-  },
-  "MPWR": {
-   "institutional": 98.2,
-   "debtToEquity": 0.01
-  },
-  "ALL": {
-   "institutional": 85,
-   "debtToEquity": 0.23
-  },
-  "TEL": {
-   "institutional": 98.54,
-   "debtToEquity": 0.46
-  },
-  "AME": {
-   "institutional": 94.25,
-   "debtToEquity": 0.6
-  },
-  "KEYS": {
-   "institutional": 93,
-   "debtToEquity": 0.39
-  },
-  "A": {
-   "institutional": 95.63,
-   "debtToEquity": 0.49
-  },
-  "COHR": {
-   "institutional": 85.63,
-   "debtToEquity": 0.38
-  },
-  "VEEV": {
-   "institutional": 89.12,
-   "debtToEquity": 0.02
-  },
-  "CBOE": {
-   "institutional": 91.31,
-   "debtToEquity": 0.27
-  },
-  "HIG": {
-   "institutional": 95.95,
-   "debtToEquity": 0.23
-  },
-  "RMD": {
-   "institutional": 70.92,
-   "debtToEquity": 0.1
-  },
-  "LLY": {
-   "institutional": 76.84,
-   "debtToEquity": 1.23
-  },
-  "MSFT": {
-   "institutional": 77.95,
-   "debtToEquity": 0.28
-  },
-  "MA": {
-   "institutional": 84.69,
-   "debtToEquity": 3.54
-  },
-  "PG": {
-   "institutional": 73.31,
-   "debtToEquity": 0.71
-  },
-  "KO": {
-   "institutional": 78.11,
-   "debtToEquity": 1.11
-  },
-  "NFLX": {
-   "institutional": 83.55,
-   "debtToEquity": 0.59
-  },
-  "PM": {
-   "institutional": 85.44,
-   "debtToEquity": null
-  },
-  "AMGN": {
-   "institutional": 85.66,
-   "debtToEquity": 3.76
-  },
-  "PEP": {
-   "institutional": 80.76,
-   "debtToEquity": 2.33
-  },
-  "QCOM": {
-   "institutional": 81.31,
-   "debtToEquity": 0.53
-  },
-  "UNP": {
-   "institutional": 92.95,
-   "debtToEquity": 1.41
-  },
-  "ISRG": {
-   "institutional": 88.91,
-   "debtToEquity": 0
-  },
-  "VRTX": {
-   "institutional": 98.76,
-   "debtToEquity": 0.31
-  },
-  "LMT": {
-   "institutional": 77.32,
-   "debtToEquity": 2.04
-  },
-  "ACN": {
-   "institutional": 75.26,
-   "debtToEquity": 0.46
-  },
-  "MDT": {
-   "institutional": 97.21,
-   "debtToEquity": 0.58
-  },
-  "MPC": {
-   "institutional": 80.34,
-   "debtToEquity": 1.48
-  },
-  "CTAS": {
-   "institutional": 71.18,
-   "debtToEquity": 0.59
-  },
-  "SHW": {
-   "institutional": 85.66,
-   "debtToEquity": 3.72
-  },
-  "ADBE": {
-   "institutional": 87.82,
-   "debtToEquity": 0.54
-  },
-  "CDNS": {
-   "institutional": 91.38,
-   "debtToEquity": 0.41
-  },
-  "FDX": {
-   "institutional": 83.12,
-   "debtToEquity": 0.99
-  },
-  "COR": {
-   "institutional": 99.93,
-   "debtToEquity": 3.86
-  },
-  "GWW": {
-   "institutional": 77.12,
-   "debtToEquity": 0.71
-  },
-  "NXPI": {
-   "institutional": 100.31,
-   "debtToEquity": 0.91
-  },
-  "EW": {
-   "institutional": 93.56,
-   "debtToEquity": 0.06
-  },
-  "CMI": {
-   "institutional": 91.44,
-   "debtToEquity": 0.61
-  },
-  "FAST": {
-   "institutional": 90.17,
-   "debtToEquity": 0.11
-  },
-  "IDXX": {
-   "institutional": 97.25,
-   "debtToEquity": 0.52
-  },
-  "IQV": {
-   "institutional": 97.43,
-   "debtToEquity": 2.45
-  },
-  "YUM": {
-   "institutional": 95.51,
-   "debtToEquity": null
-  },
-  "FIX": {
-   "institutional": 95.98,
-   "debtToEquity": 0.11
-  },
-  "CIEN": {
-   "institutional": 95.43,
-   "debtToEquity": 1.06
-  },
-  "TER": {
-   "institutional": 98.05,
-   "debtToEquity": 0.04
-  },
-  "ODFL": {
-   "institutional": 82.72,
-   "debtToEquity": 0
-  },
-  "AAPL": {
-   "institutional": 69.18,
-   "debtToEquity": 0.77
-  },
-  "TSLA": {
-   "institutional": 45.5,
-   "debtToEquity": 0.18
-  },
-  "CRM": {
-   "institutional": 88.16,
-   "debtToEquity": 1.03
-  },
-  "ORCL": {
-   "institutional": 44.83,
-   "debtToEquity": 2.31
-  },
-  "INTC": {
-   "institutional": 69.39,
-   "debtToEquity": 0.44
-  },
-  "NOW": {
-   "institutional": 84.79,
-   "debtToEquity": 0.64
-  },
-  "PYPL": {
-   "institutional": 78.37,
-   "debtToEquity": 0.73
-  },
-  "WMT": {
-   "institutional": 38.42,
-   "debtToEquity": 0.81
-  },
-  "HD": {
-   "institutional": 77.53,
-   "debtToEquity": 3.42
-  },
-  "NKE": {
-   "institutional": 67.66,
-   "debtToEquity": 0.64
-  },
-  "DIS": {
-   "institutional": 80.3,
-   "debtToEquity": 0.43
-  },
-  "LULU": {
-   "institutional": 80.06,
-   "debtToEquity": 0.46
-  },
-  "CMG": {
-   "institutional": 92.66,
-   "debtToEquity": 2.28
-  },
-  "JNJ": {
-   "institutional": 77.85,
-   "debtToEquity": 0.55
-  },
-  "PFE": {
-   "institutional": 70.85,
-   "debtToEquity": 0.7
-  },
-  "ZTS": {
-   "institutional": 99.03,
-   "debtToEquity": 2.8
-  },
-  "PAYC": {
-   "institutional": 90.5,
-   "debtToEquity": 1.16
-  },
-  "KLAC": {
-   "institutional": 93.33,
-   "debtToEquity": 0.92
-  },
-  "FDS": {
-   "institutional": 114.34,
-   "debtToEquity": 0.74
-  },
-  "PAYX": {
-   "institutional": 85.27,
-   "debtToEquity": 1.27
-  },
-  "SPGI": {
-   "institutional": 92.73,
-   "debtToEquity": 0.69
-  },
-  "TXN": {
-   "institutional": 93.05,
-   "debtToEquity": 0.71
-  },
-  "MCO": {
-   "institutional": 93.83,
-   "debtToEquity": 2.29
-  },
-  "MTD": {
-   "institutional": 105.82,
-   "debtToEquity": 26.06
-  },
-  "ADP": {
-   "institutional": 90.45,
-   "debtToEquity": 1.1
-  },
-  "CSCO": {
-   "institutional": 82.99,
-   "debtToEquity": 0.61
-  },
-  "GRMN": {
-   "institutional": 59.4,
-   "debtToEquity": 0.02
-  },
-  "QLYS": {
-   "institutional": 106.8,
-   "debtToEquity": 0.08
-  }
- }
-}
+{"generatedAt":"2026-12-29T15:13:25.665Z","companies":{
+"NVDA":{"institutional":72.91,"debtToEquity":0.15,"shares":24000000000},
+"GOOGL":{"institutional":68.77,"debtToEquity":0.22,"shares":12139200890.218035},
+"AMZN":{"institutional":69.85,"debtToEquity":0.48,"shares":10813151827.862555},
+"AVGO":{"institutional":80.4,"debtToEquity":0.52,"shares":4783986117.9970255},
+"META":{"institutional":70.31,"debtToEquity":0.41,"shares":2556235727.845489},
+"MU":{"institutional":80.76,"debtToEquity":0.03,"shares":1130657604.4507174},
+"AMD":{"institutional":75.32,"debtToEquity":0.13,"shares":1640079282.286668},
+"PLTR":{"institutional":64.84,"debtToEquity":0.02,"shares":2409503239.740821},
+"COST":{"institutional":75.48,"debtToEquity":0.36,"shares":443768765.9153966},
+"CVX":{"institutional":77.57,"debtToEquity":0.17},
+"ANET":{"institutional":73.89,"debtToEquity":0,"shares":1263401383.6424599},
+"RTX":{"institutional":83.54,"debtToEquity":0.56,"shares":1349440076.244937},
+"CRWD":{"institutional":78.11,"debtToEquity":0.14,"shares":1030626644.799573},
+"AMAT":{"institutional":86.57,"debtToEquity":0.28,"shares":787123433.7509998},
+"LRCX":{"institutional":89.6,"debtToEquity":0.27,"shares":1249191293.3823128},
+"ADI":{"institutional":94.41,"debtToEquity":0.35,"shares":482686691.6979558},
+"COP":{"institutional":88.13,"debtToEquity":0.35,"shares":1182267067.4109058},
+"FTNT":{"institutional":72.62,"debtToEquity":0.22,"shares":734708737.8640777},
+"MRVL":{"institutional":81.7,"debtToEquity":0.29,"shares":878208731.4970957},
+"CB":{"institutional":93.36,"debtToEquity":0.32,"shares":382088159.4115387},
+"NEM":{"institutional":82.03,"debtToEquity":0.16,"shares":1039144583.9144584},
+"GD":{"institutional":87.89,"debtToEquity":0.33,"shares":270221407.04834276},
+"VLO":{"institutional":87.67,"debtToEquity":0.39,"shares":278888254.3308586},
+"PSX":{"institutional":81.97,"debtToEquity":0.54,"shares":390059364.4511698},
+"MNST":{"institutional":69.85,"debtToEquity":0,"shares":1957247370.8276176},
+"TRV":{"institutional":89.73,"debtToEquity":0.34,"shares":204958208.64719844},
+"DASH":{"institutional":82.08,"debtToEquity":0.31,"shares":436004579.27876365},
+"EOG":{"institutional":97.64,"debtToEquity":0.25,"shares":518511133.2668661},
+"INTU":{"institutional":91.94,"debtToEquity":0.42,"shares":263471755.39412338},
+"DDOG":{"institutional":85.62,"debtToEquity":0.28,"shares":361142446.92852014},
+"MPWR":{"institutional":98.2,"debtToEquity":0.01,"shares":48766635.347571835},
+"ALL":{"institutional":85,"debtToEquity":0.23,"shares":247463274.26927155},
+"TEL":{"institutional":98.54,"debtToEquity":0.46,"shares":286715195.63239306},
+"AME":{"institutional":94.25,"debtToEquity":0.6,"shares":229313142.23904812},
+"KEYS":{"institutional":93,"debtToEquity":0.39,"shares":170369149.63744232},
+"A":{"institutional":95.63,"debtToEquity":0.49,"shares":281538710.8974013},
+"COHR":{"institutional":85.63,"debtToEquity":0.38,"shares":196951702.29612035},
+"VEEV":{"institutional":89.12,"debtToEquity":0.02,"shares":163784076.54811338},
+"CBOE":{"institutional":91.31,"debtToEquity":0.27,"shares":104341606.84485179},
+"HIG":{"institutional":95.95,"debtToEquity":0.23,"shares":267443655.44921273},
+"RMD":{"institutional":70.92,"debtToEquity":0.1,"shares":140636719.7266439},
+"GEV":{"institutional":80.54,"debtToEquity":0.25,"shares":264675110.47105598},
+"BLK":{"institutional":77.28,"debtToEquity":0.26,"shares":162026271.68466958},
+"SPOT":{"institutional":68.26,"debtToEquity":0.05,"shares":205886596.45072863},
+"SNDK":{"institutional":79.73,"debtToEquity":0.01,"shares":1138383018.2113445},
+"CNQ":{"institutional":77.02,"debtToEquity":0.42,"shares":2035080213.9037433},
+"AEM":{"institutional":65.74,"debtToEquity":0.01,"shares":505349015.89928484},
+"SU":{"institutional":70.19,"debtToEquity":0.29,"shares":1151239907.727797},
+"B":{"institutional":68.52,"debtToEquity":0.17,"shares":1628813559.322034},
+"FNV":{"institutional":81.19,"debtToEquity":0,"shares":192911531.51738754},
+"LLY":{"institutional":76.84,"debtToEquity":1.23,"shares":940748022.6998526},
+"MSFT":{"institutional":77.95,"debtToEquity":0.28,"shares":7426204982.545912},
+"MA":{"institutional":84.69,"debtToEquity":3.54,"shares":871175263.7749121},
+"PG":{"institutional":73.31,"debtToEquity":0.71,"shares":2317768240.3433475},
+"KO":{"institutional":78.11,"debtToEquity":1.11,"shares":4302091073.134487},
+"NFLX":{"institutional":83.55,"debtToEquity":0.59,"shares":4106296758.1047378},
+"PM":{"institutional":85.44,"debtToEquity":null,"shares":1558663725.8593793},
+"AMGN":{"institutional":85.66,"debtToEquity":3.76,"shares":540907181.8563628},
+"PEP":{"institutional":80.76,"debtToEquity":2.33,"shares":1362749257.5307596},
+"QCOM":{"institutional":81.31,"debtToEquity":0.53,"shares":1070034864.5177075},
+"UNP":{"institutional":92.95,"debtToEquity":1.41,"shares":594249965.8143033},
+"ISRG":{"institutional":88.91,"debtToEquity":0,"shares":346651647.16430265},
+"VRTX":{"institutional":98.76,"debtToEquity":0.31,"shares":253534889.06770894},
+"LMT":{"institutional":77.32,"debtToEquity":2.04,"shares":230997964.63554254},
+"ACN":{"institutional":85.62,"debtToEquity":0.46,"shares":589811980.760822},
+"MDT":{"institutional":97.21,"debtToEquity":0.58,"shares":1226388739.6583219},
+"MPC":{"institutional":80.34,"debtToEquity":1.48,"shares":272280436.4264881},
+"CTAS":{"institutional":71.18,"debtToEquity":0.59,"shares":397213000.1747336},
+"SHW":{"institutional":85.66,"debtToEquity":3.72,"shares":241602142.39972055},
+"ADBE":{"institutional":87.82,"debtToEquity":0.54,"shares":389191043.1672301},
+"CDNS":{"institutional":91.38,"debtToEquity":0.41,"shares":274390243.902439},
+"FDX":{"institutional":83.12,"debtToEquity":0.99,"shares":234198502.3480137},
+"COR":{"institutional":99.93,"debtToEquity":3.86,"shares":190383774.3275749},
+"GWW":{"institutional":77.12,"debtToEquity":0.71,"shares":46815914.464314535},
+"NXPI":{"institutional":100.31,"debtToEquity":0.91,"shares":252044554.63864115},
+"EW":{"institutional":93.56,"debtToEquity":0.06,"shares":575007116.4247082},
+"CMI":{"institutional":91.44,"debtToEquity":0.61,"shares":137077855.973089},
+"FAST":{"institutional":90.17,"debtToEquity":0.11,"shares":1147227533.460803},
+"IDXX":{"institutional":97.25,"debtToEquity":0.52,"shares":78785374.92253667},
+"IQV":{"institutional":97.43,"debtToEquity":2.45,"shares":164805180.63084367},
+"YUM":{"institutional":95.51,"debtToEquity":null,"shares":268282364.31765985},
+"FIX":{"institutional":95.98,"debtToEquity":0.11,"shares":34984726.18052118},
+"CIEN":{"institutional":95.43,"debtToEquity":1.06,"shares":141768583.07616106},
+"TER":{"institutional":98.05,"debtToEquity":0.04,"shares":156146631.02088904},
+"ODFL":{"institutional":82.72,"debtToEquity":0,"shares":206042998.25682744},
+"TSM":{"institutional":15,"debtToEquity":0.15,"shares":5186449503.862064},
+"SKHY":{"institutional":2.62,"debtToEquity":0.06,"shares":6874195435.9274435},
+"ASML":{"institutional":19.41,"debtToEquity":0.09,"shares":385421106.23911923},
+"AZN":{"institutional":63.19,"debtToEquity":0.66,"shares":1550934025.6222134},
+"SAP":{"institutional":7.39,"debtToEquity":0.23,"shares":1128972599.4062393},
+"SHOP":{"institutional":67.78,"debtToEquity":0.01,"shares":1286913413.3288267},
+"PGR":{"institutional":90.85,"debtToEquity":0.24,"shares":577312013.8288678},
+"BKNG":{"institutional":98.53,"debtToEquity":null,"shares":743723290.5982907},
+"ABNB":{"institutional":66.13,"debtToEquity":0.26,"shares":596742240.8100374},
+"NTES":{"institutional":8.7,"debtToEquity":0.07,"shares":638676844.783715},
+"MELI":{"institutional":79.32,"debtToEquity":2.66,"shares":50697584.334573336},
+"NU":{"institutional":60.03,"debtToEquity":3.11,"shares":4838685015.29052},
+"BRK-B":{"institutional":45.61,"debtToEquity":0.2,"shares":2125358494.4083357},
+"JPM":{"institutional":76.66,"debtToEquity":3.42,"shares":2655659317.7369146},
+"V":{"institutional":84.21,"debtToEquity":0.61,"shares":1852885154.0616248},
+"XOM":{"institutional":68.89,"debtToEquity":0.13,"shares":4079216406.489134},
+"ABBV":{"institutional":78.6,"debtToEquity":null,"shares":1767602518.291645},
+"AXP":{"institutional":87.79,"debtToEquity":1.67,"shares":670553745.9283388},
+"MCD":{"institutional":76.91,"debtToEquity":null,"shares":705803015.6314843},
+"PBR":{"institutional":20.54,"debtToEquity":0.72,"shares":6051099227.569817},
+"YPF":{"institutional":16.33,"debtToEquity":0.8,"shares":393246753.2467533},
+"AAPL":{"institutional":69.18,"debtToEquity":0.77,"shares":14532173609.494997},
+"TSLA":{"institutional":45.5,"debtToEquity":0.18,"shares":3952797474.250815},
+"CRM":{"institutional":88.16,"debtToEquity":1.03,"shares":795978672.8335582},
+"ORCL":{"institutional":44.83,"debtToEquity":2.31,"shares":3139323140.353891},
+"INTC":{"institutional":69.39,"debtToEquity":0.44,"shares":5315544041.450777},
+"NOW":{"institutional":84.79,"debtToEquity":0.64,"shares":1038031881.5112338},
+"PYPL":{"institutional":78.37,"debtToEquity":0.73,"shares":830682219.865677},
+"WMT":{"institutional":38.42,"debtToEquity":0.81,"shares":7918684147.02807},
+"HD":{"institutional":77.53,"debtToEquity":3.42,"shares":997851414.7374792},
+"NKE":{"institutional":67.66,"debtToEquity":0.64,"shares":1485376661.7429836},
+"DIS":{"institutional":80.3,"debtToEquity":0.43,"shares":1708071781.9954214},
+"LULU":{"institutional":80.06,"debtToEquity":0.46,"shares":113038155.47847378},
+"CMG":{"institutional":92.66,"debtToEquity":2.28,"shares":1265141318.97712},
+"JNJ":{"institutional":77.85,"debtToEquity":0.55,"shares":2407248394.832521},
+"PFE":{"institutional":70.85,"debtToEquity":0.7,"shares":5699812382.739212},
+"ZTS":{"institutional":99.03,"debtToEquity":2.8,"shares":406374022.85027057},
+"PAYC":{"institutional":90.5,"debtToEquity":1.16,"shares":45035947.97641166},
+"KLAC":{"institutional":93.33,"debtToEquity":0.92,"shares":1302887026.2912815},
+"FDS":{"institutional":114.34,"debtToEquity":0.74,"shares":35258476.21503159},
+"PAYX":{"institutional":85.27,"debtToEquity":1.27,"shares":356064595.4010883},
+"SPGI":{"institutional":92.73,"debtToEquity":0.69,"shares":289890222.10875666},
+"TXN":{"institutional":93.05,"debtToEquity":0.71,"shares":913786658.5108913},
+"MCO":{"institutional":93.83,"debtToEquity":2.29,"shares":172393107.58537948},
+"MTD":{"institutional":105.82,"debtToEquity":26.06,"shares":19892026.57807309},
+"ADP":{"institutional":90.45,"debtToEquity":1.1,"shares":394770547.62425417},
+"CSCO":{"institutional":82.99,"debtToEquity":0.61,"shares":3942276180.5452104},
+"GRMN":{"institutional":59.4,"debtToEquity":0.02,"shares":192690089.51632878},
+"QLYS":{"institutional":106.8,"debtToEquity":0.08,"shares":34911388.250738434}
+}}

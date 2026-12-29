@@ -1,6 +1,6 @@
 import type { CriterionGroup, StockVerdict } from "@/lib/stocks-types";
 
-/** Lista que se escanea. Cualquier otra que presente balances 10-K se abre con el buscador. */
+/** Lista que se escanea. Cualquier otra que cotice en EE.UU. se abre con el buscador. */
 export const WATCHLIST = [
   // Cumplían los 6 al evaluar el S&P 500 y el S&P 400 (28/12/2026).
   "NVDA", "GOOGL", "AMZN", "AVGO", "META", "MU", "AMD", "PLTR", "COST", "CVX",
@@ -8,12 +8,19 @@ export const WATCHLIST = [
   "NEM", "GD", "VLO", "PSX", "MNST", "TRV", "DASH", "EOG", "INTU", "DDOG",
   "MPWR", "ALL", "TEL", "AME", "KEYS", "A", "COHR", "VEEV", "CBOE", "HIG",
   "RMD",
-  // Cumplían 5 de 6, valen más de US$ 32 mil M y son buenas en la segunda opinión.
+  // Cumplían los 6 al evaluar las extranjeras grandes y las 140 mayores del S&P 500 (29/12/2026).
+  "GEV", "BLK", "SPOT", "SNDK", "CNQ", "AEM", "SU", "B", "FNV",
+  // Cumplían 5 de 6, valen más de US$ 32 mil M y son buenas en los extras.
   "LLY", "MSFT", "MA", "PG", "KO", "NFLX", "PM", "AMGN", "PEP", "QCOM",
   "UNP", "ISRG", "VRTX", "LMT", "ACN", "MDT", "MPC", "CTAS", "SHW", "ADBE",
   "CDNS", "FDX", "COR", "GWW", "NXPI", "EW", "CMI", "FAST", "IDXX", "IQV",
   "YUM", "FIX", "CIEN", "TER", "ODFL",
-  // Conocidas o buenas solo en la segunda opinión: se ven sacando el filtro.
+  // Conocidas que cumplían 5 de 6 (29/12/2026).
+  "TSM", "SKHY", "ASML", "AZN", "SAP", "SHOP", "PGR", "BKNG", "ABNB", "NTES",
+  "MELI", "NU",
+  // Las que faltaban de las 20 más grandes del S&P 500 y otras conocidas.
+  "BRK-B", "JPM", "V", "XOM", "ABBV", "AXP", "MCD", "PBR", "YPF",
+  // Conocidas o buenas solo en los extras: se ven sacando el filtro.
   "AAPL", "TSLA", "CRM", "ORCL", "INTC", "NOW", "PYPL", "WMT", "HD", "NKE",
   "DIS", "LULU", "CMG", "JNJ", "PFE", "ZTS", "PAYC", "KLAC", "FDS", "PAYX",
   "SPGI", "TXN", "MCO", "MTD", "ADP", "CSCO", "GRMN", "QLYS",
@@ -190,7 +197,7 @@ export const CRITERIA: CriterionMeta[] = [
   },
 ];
 
-/** Los 6 fundamentales de la clase. Los otros 10 son una segunda opinión y definen el veredicto. */
+/** Los 6 fundamentales de la clase. Los otros 10 son extras y definen el veredicto. */
 export const CORE_KEYS = CRITERIA.filter((item) => item.group === "clase").map((item) => item.key);
 
 export const VERDICT_LABEL: Record<StockVerdict, string> = {

@@ -36,7 +36,6 @@ const QUARTERLY = [
   "TotalLiabilitiesNetMinorityInterest",
   "CashAndCashEquivalents",
   "CashCashEquivalentsAndShortTermInvestments",
-  "OrdinarySharesNumber",
 ];
 
 interface YahooPoint {
@@ -178,7 +177,6 @@ export async function downloadYahooFacts(ticker: string): Promise<CompanyFacts> 
   const capex = trailing("CapitalExpenditure");
   const cashNow = cash("quarterly").at(-1);
   const cashYears = cash("annual");
-  const shares = raw.get("quarterlyOrdinarySharesNumber")?.at(-1);
 
   return {
     name: profile?.longname ?? profile?.shortname ?? ticker,
@@ -196,12 +194,9 @@ export async function downloadYahooFacts(ticker: string): Promise<CompanyFacts> 
     equity: latest("StockholdersEquity"),
     longTermDebt: latest("LongTermDebt"),
     liabilities: latest("TotalLiabilitiesNetMinorityInterest"),
-    // En las extranjeras son acciones locales, no las que cotizan en EE.UU.:
-    // ahí la cantidad sale de la capitalización de Finviz.
-    shares:
-      shares && income.currencyCode === "USD"
-        ? { end: shares.asOfDate, value: shares.reportedValue.raw, filed: shares.asOfDate }
-        : null,
+    // Yahoo cuenta acciones locales, no las que cotizan en EE.UU. (1 YPF = 10
+    // locales), y no avisa cuándo difieren: la cantidad sale de Finviz.
+    shares: null,
     sharesBefore: null,
     revenueYears: series("annualOperatingRevenue"),
     netIncomeYears: incomeYears,

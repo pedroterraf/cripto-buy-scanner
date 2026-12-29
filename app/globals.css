@@ -2664,6 +2664,11 @@ button {
   background: var(--wait);
 }
 
+.val-line .stk-grade-ok,
+.stk-table .stk-grade-ok {
+  color: var(--gold);
+}
+
 .stk-verdict {
   color: var(--ink);
 }

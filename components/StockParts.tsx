@@ -38,17 +38,25 @@ export function gradeText(row: StockRow): string {
   return passed === CORE_KEYS.length - 1 ? "Buena" : "No llega";
 }
 
+/** La nota de los 6 fundamentales: es la principal. */
+export function Grade({ row }: { row: StockRow }) {
+  return <b className={goodGrade(row) ? "stk-grade-ok" : undefined}>{gradeText(row)}</b>;
+}
+
 /** Precio desde el que hay margen de seguridad; null si no se pudo estimar el valor. */
 export function buyBelow(row: StockRow): number | null {
   return row.intrinsicValue == null ? null : row.intrinsicValue * (1 - LIMITS.marginOfSafety);
 }
 
-/** Cumple los dos criterios de precio y la segunda opinión la da por buena. */
-export const isBargain = (row: StockRow) => row.verdict === "oportunidad";
+/** Primero los fundamentales: con menos de 5 no se resalta ninguna compra. */
+const goodGrade = (row: StockRow) => corePassed(row) >= CORE_KEYS.length - 1;
+
+/** Cumple 5 o 6 fundamentales y, según los extras, es buena y barata. */
+export const isBargain = (row: StockRow) => goodGrade(row) && row.verdict === "oportunidad";
 
 function inBuyZone(row: StockRow): boolean {
   const buy = buyBelow(row);
-  return buy != null && row.price <= buy;
+  return goodGrade(row) && buy != null && row.price <= buy;
 }
 
 /** Como las zonas de cripto: hasta dónde comprar, valor estimado y máximo. */
@@ -72,6 +80,7 @@ export function PriceZones({ row }: { row: StockRow }) {
   );
 }
 
+/** Lo que dicen los 10 criterios extra. */
 export function Verdict({ row }: { row: StockRow }) {
   return <b className={"stk-verdict stk-" + row.verdict}>{VERDICT_LABEL[row.verdict]}</b>;
 }

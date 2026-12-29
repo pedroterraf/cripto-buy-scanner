@@ -18,9 +18,9 @@ import { CORE_KEYS, CRITERIA, DCF, OPEN_REFRESH_MS } from "@/lib/stocks-config";
 import type { StockRow } from "@/lib/stocks-types";
 
 const GROUPS = [
-  { key: "clase", title: "Los 6 fundamentales" },
-  { key: "calidad", title: "Segunda opinión: ¿es un buen negocio?" },
-  { key: "precio", title: "¿Está a buen precio?" },
+  { key: "clase", title: "Los 6 fundamentales de los videos" },
+  { key: "calidad", title: "Extras: ¿es un buen negocio?" },
+  { key: "precio", title: "Extras: ¿está a buen precio?" },
 ] as const;
 
 function Facts({ row }: { row: StockRow }) {
@@ -77,7 +77,7 @@ function Criteria({ row }: { row: StockRow }) {
   });
 }
 
-/** Ruta /acciones/[ticker]: los 6 fundamentales y la segunda opinión, con sus números. */
+/** Ruta /acciones/[ticker]: los 6 fundamentales y los extras, con sus números. */
 export function StockDossier({ ticker }: { ticker: string }) {
   const router = useRouter();
   const { entries, load } = useStocks();
@@ -143,9 +143,8 @@ export function StockDossier({ ticker }: { ticker: string }) {
                 </strong>
                 <span>fundamentales · {gradeText(row)}</span>
                 <span>
-                  {row.passed} de {row.measured} en la segunda opinión
+                  Extras: {row.passed} de {row.measured} · <Verdict row={row} />
                 </span>
-                <Verdict row={row} />
                 {row.criteria.some((item) => item.status === "unknown" || item.status === "na") ? (
                   <span>{row.criteria.filter((item) => item.status === "unknown" || item.status === "na").length} sin medir</span>
                 ) : null}

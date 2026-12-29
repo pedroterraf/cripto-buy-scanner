@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { corePassed, STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
+import { corePassed, Grade, STATUS_MARK, STATUS_TEXT, Verdict } from "@/components/StockParts";
 import { useStocks } from "@/components/StocksShell";
 import { formatMultiple, formatPct } from "@/lib/format";
 import { CORE_KEYS, CRITERIA, WATCHLIST } from "@/lib/stocks-config";
 import type { StockRow } from "@/lib/stocks-types";
 
-/** Ruta /acciones/fundamentales: todas contra los 6 fundamentales y la segunda opinión. */
+/** Ruta /acciones/fundamentales: todas contra los 6 fundamentales y los extras. */
 export function StocksTable() {
   const { entries } = useStocks();
   const rows = WATCHLIST.map((ticker) => entries[ticker]?.row)
@@ -31,8 +31,9 @@ export function StocksTable() {
               <tr>
                 <th>Acción</th>
                 <th>Las 6</th>
-                <th>2ª opinión</th>
-                <th>Veredicto</th>
+                <th>Nota</th>
+                <th>Extras</th>
+                <th>Según extras</th>
                 <th>Desde máx.</th>
                 <th>P/E</th>
                 {CRITERIA.map((item) => (
@@ -52,6 +53,9 @@ export function StocksTable() {
                   </td>
                   <td>
                     {corePassed(row)}/{CORE_KEYS.length}
+                  </td>
+                  <td>
+                    <Grade row={row} />
                   </td>
                   <td>
                     {row.passed}/{row.measured}

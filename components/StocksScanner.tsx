@@ -9,6 +9,7 @@ import {
   corePassed,
   CriteriaDots,
   DrawdownBar,
+  Grade,
   isBargain,
   meetsCore,
   PriceZones,
@@ -109,7 +110,7 @@ export function StocksScanner() {
             <div>
               <span>Baratas</span>
               <strong className="buy-count">
-                {rows.length ? rows.filter((row) => corePassed(row) >= 5 && isBargain(row)).length : "—"}
+                {rows.length ? rows.filter(isBargain).length : "—"}
               </strong>
             </div>
             <div>
@@ -135,7 +136,7 @@ export function StocksScanner() {
               aria-pressed={sort === "criterios"}
               onClick={() => setSort("criterios")}
             >
-              Más criterios
+              Más fundamentales
             </button>
             <button type="button" aria-pressed={level === 6} onClick={() => setLevel(level === 6 ? 0 : 6)}>
               6 de 6
@@ -147,7 +148,7 @@ export function StocksScanner() {
               ≥30% abajo
             </button>
             <button type="button" aria-pressed={cheapOnly} onClick={() => setCheapOnly((on) => !on)}>
-              Buena y barata
+              Barata (extra)
             </button>
           </div>
           <div className="list">
@@ -187,7 +188,10 @@ export function StocksScanner() {
                     </span>
                   </div>
                   <div className="val-line">
-                    <Verdict row={row} />
+                    <Grade row={row} />
+                    <span>
+                      Extras: <Verdict row={row} />
+                    </span>
                     <span>{row.pe != null ? "P/E " + formatMultiple(row.pe) : "Sin ganancia"}</span>
                   </div>
                   <DrawdownBar row={row} />

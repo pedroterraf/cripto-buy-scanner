@@ -95,7 +95,11 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
   const equity = facts.equity?.value ?? null;
   const revenue = facts.revenueTtm?.value ?? null;
   // Las extranjeras no informan cuántas acciones cotizan en EE.UU.
-  const shares = adjustShares(facts.shares, market.splits) ?? market.finviz.shares ?? null;
+  // Alguna las carga mal en la SEC (McDonald's, en millones): ahí también vale Finviz.
+  const reported = adjustShares(facts.shares, market.splits);
+  const listed = market.finviz.shares ?? null;
+  const shares =
+    reported && (!listed || (reported / listed > 0.5 && reported / listed < 2)) ? reported : (listed ?? reported);
   const sharesBefore = adjustShares(facts.sharesBefore, market.splits);
   const marketCap = shares ? shares * market.price : null;
   const capex = facts.capexTtm?.value ?? null;
@@ -229,8 +233,8 @@ export function evaluateStock(facts: CompanyFacts, market: Market) {
       );
     },
     recompras: () => {
-      if (!shares || !sharesBefore) return unknown("Falta la cantidad de acciones de hace 5 años.");
-      const change = shares / sharesBefore - 1;
+      if (!reported || !sharesBefore) return unknown("Falta la cantidad de acciones de hace 5 años.");
+      const change = reported / sharesBefore - 1;
       return check(
         change < 0,
         (change > 0 ? "+" : "") + pct(change),
