@@ -8,7 +8,7 @@ import { isUnderValue, meetsCore, valueGap } from "@/components/StockParts";
 import { useStocks } from "@/components/StocksShell";
 import { formatPct, formatPctLevel, formatPrice } from "@/lib/format";
 import { actionOf, stageView } from "@/lib/macro";
-import { ACTIONS, MACRO_DISCLAIMER, STAGES, VALUATIONS, WAIT_LIMIT_NOTE, WAITING_NOTE } from "@/lib/macro-config";
+import { ACTIONS, MACRO_DISCLAIMER, MATURE_HISTORY, MATURE_NOTE, STAGES, VALUATIONS, WAIT_LIMIT_NOTE, WAITING_NOTE } from "@/lib/macro-config";
 import { readContext } from "@/lib/market-context";
 
 const share = (value: number) => formatPctLevel(value, 0);
@@ -147,9 +147,31 @@ export function MacroView() {
                   {view?.signals.map((signal) => <SignalRule key={signal.label} rule={signal} bad={false} />)}
                 </ul>
                 <p className="liq-note">
-                  La inflación y la Fed distinguen la expansión madura. Esa diferencia explica el momento, pero no cambia la
-                  indicación de compra.
+                  Es madura cuando la inflación está alta y la Fed viene subiendo la tasa.
                 </p>
+                <h3 className="liq-subhead">Cómo le fue a la bolsa en expansiones maduras</h3>
+                <table className="idx-stats mac-levels">
+                  <caption>S&amp;P 500 un año después de entrar, desde 1970</caption>
+                  <thead>
+                    <tr>
+                      <td />
+                      <th scope="col">Subió</th>
+                      <th scope="col">Típico</th>
+                      <th scope="col">Año malo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {MATURE_HISTORY.map((item) => (
+                      <tr key={item.label}>
+                        <th scope="row">{item.label}</th>
+                        <td>{share(item.up1y)}</td>
+                        <td>{formatPct(item.typical, 0)}</td>
+                        <td>{formatPct(item.bad1y, 0)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="liq-note">{MATURE_NOTE}</p>
               </section>
 
               <section className="liq-cards-block">

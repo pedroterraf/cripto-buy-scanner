@@ -110,7 +110,7 @@ La nota de cada empresa sale de los 6 fundamentales de los videos; aparte muestr
 
 `/acciones/macro` (`/api/macro`, `lib/macro.ts`, textos y umbrales en `lib/macro-config.ts`) dice en qué etapa está la economía, si la bolsa está cara y qué hacer: **acumular fuerte**, **comprar normal**, **de a poco** o **esperar una corrección**.
 
-- Etapa: regla de Sahm (`SAHMREALTIME`) y curva 10 años − 3 meses (`GS10`, `TB3MS`). **Expansión madura** es expansión con inflación núcleo de 3% o más y la Fed subiendo; solo describe, no cambia la indicación.
+- Etapa: regla de Sahm (`SAHMREALTIME`) y curva 10 años − 3 meses (`GS10`, `TB3MS`). **Expansión madura** es expansión con inflación núcleo de 3% o más y la Fed subiendo; solo describe, no cambia la indicación: al medirla (30/12/2026) salieron 3 momentos previos y casi todas las semanas eran de 1987–1989.
 - Precio: percentil histórico promedio de `NCBEILQ027S / GDP` y `NCBEILQ027S / NFCPATAX`, llevados al precio de hoy con el S&P 500.
 - Las estadísticas de cada indicación están fijas en `ACTIONS`: se midieron el 30/12/2026 con el S&P 500 desde 1970, usando los balances con 6 meses de demora. Si cambia un umbral hay que volver a medirlas.
 - El freno por contexto adverso no entró en esa medición.

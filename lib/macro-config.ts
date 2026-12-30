@@ -90,6 +90,18 @@ export const ACTIONS: {
   },
 ];
 
+/** Expansión madura contra el resto. Misma medición: 95, 935 y 2.883 semanas. */
+export const MATURE_HISTORY: { label: string; up1y: number; typical: number; bad1y: number }[] = [
+  { label: "Expansión madura", up1y: 89, typical: 16, bad1y: -9 },
+  { label: "Resto de las expansiones", up1y: 83, typical: 14, bad1y: -6 },
+  { label: "Cualquier momento", up1y: 76, typical: 11, bad1y: -13 },
+];
+
+export const MATURE_NOTE =
+  "Son pocos casos: antes de ahora hubo 3 momentos y casi todo sale de 1987–1989. Ahí pesó el precio: quien entró entre junio y " +
+  "septiembre de 1987, con la bolsa cara, perdía un año después; quien entró tras el crash de octubre, ganaba. Por eso esta etapa " +
+  "no cambia la indicación de compra.";
+
 /** Misma medición: semanas con la bolsa sobrevaluada (percentil 90 o más). */
 export const WAITING_NOTE =
   "Esperar no es gratis. Con la bolsa así de cara, bajó 10% o más desde ese precio dentro de los 3 años siguientes en 52% de las semanas " +

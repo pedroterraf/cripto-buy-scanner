@@ -184,7 +184,7 @@ export function buildMacroPayload(bundle: MacroBundle, candles: Candle[], price:
 
 /**
  * Separa la expansión madura: inflación alta y la Fed subiendo. Solo describe el
- * momento; no entra en `actionOf` porque no se probó con la historia.
+ * momento; no entra en `actionOf` porque la historia da muy pocos casos (MATURE_HISTORY).
  */
 export function stageView(
   stage: NonNullable<MacroPayload["stage"]>,
