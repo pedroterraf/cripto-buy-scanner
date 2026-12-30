@@ -16,6 +16,6 @@ export interface FedPayload {
   /** Techo del rango objetivo, semanal, para el gráfico. */
   rate: SeriesPoint[];
   /** Lecturas crudas para el contexto de Índices; null si faltan. */
-  reads: { curve: number | null; sahm: number | null; nfci: number | null; rate6m: number | null };
+  reads: { curve: number | null; sahm: number | null; nfci: number | null; rate6m: number | null; corePce: number | null };
   failed: string[];
 }

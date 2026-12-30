@@ -1,12 +1,14 @@
 // Etapa de la economía y precio de la bolsa. Funciones puras: el fetch vive en /api/macro.
 
 import { addDays, atOrBefore, formatPp, lastOf, offIndicator, ratioSeries } from "@/lib/crash";
+import { FED_THRESHOLDS } from "@/lib/fed-config";
+import type { FedPayload } from "@/lib/fed-types";
 import { formatPctLevel } from "@/lib/format";
 import type { SeriesResult } from "@/lib/fred";
 import { MACRO_RULES as R, type MacroSeriesKey } from "@/lib/macro-config";
-import type { ActionKey, MacroPayload, PriceLevel, StageKey, ValuationKey } from "@/lib/macro-types";
+import type { ActionKey, MacroPayload, PriceLevel, StageKey, StageView, ValuationKey } from "@/lib/macro-types";
 import type { ContextLevel } from "@/lib/market-context";
-import type { Candle, CrashIndicator, CrashStatus, SeriesPoint } from "@/lib/types";
+import type { Candle, CrashIndicator, CrashStatus, RegimeRule, SeriesPoint } from "@/lib/types";
 
 export type MacroBundle = Record<MacroSeriesKey, SeriesResult>;
 
@@ -177,6 +179,35 @@ export function buildMacroPayload(bundle: MacroBundle, candles: Candle[], price:
     ],
     market: { price, drawdown: price / max - 1, levels },
     failed: Object.values(bundle).filter((series) => series.error).map((series) => series.id),
+  };
+}
+
+/**
+ * Separa la expansión madura: inflación alta y la Fed subiendo. Solo describe el
+ * momento; no entra en `actionOf` porque no se probó con la historia.
+ */
+export function stageView(
+  stage: NonNullable<MacroPayload["stage"]>,
+  fed: FedPayload | null,
+): { key: StageView; signals: RegimeRule[] } {
+  const { corePce = null, rate6m = null } = fed?.reads ?? {};
+  const hot = corePce == null ? null : corePce >= FED_THRESHOLDS.inflationHigh;
+  const hiking = rate6m == null ? null : rate6m > 0;
+  return {
+    key: stage.key === "expansion" && hot && hiking ? "expansion-madura" : stage.key,
+    signals: [
+      ...stage.signals,
+      {
+        label: "La inflación no está alta",
+        met: hot == null ? null : !hot,
+        detail: corePce == null ? "sin dato" : "núcleo " + formatPctLevel(corePce, 1),
+      },
+      {
+        label: "La Fed no está subiendo la tasa",
+        met: hiking == null ? null : !hiking,
+        detail: rate6m == null ? "sin dato" : formatPp(rate6m) + " en 6 meses",
+      },
+    ],
   };
 }
 

@@ -1,6 +1,6 @@
 // Config de la pestaña Macro (sección Acciones): etapa, precio y qué hacer.
 
-import type { ActionKey, StageKey, ValuationKey } from "@/lib/macro-types";
+import type { ActionKey, StageView, ValuationKey } from "@/lib/macro-types";
 
 /** Series de FRED en su unidad original, con toda la historia para comparar. */
 export const MACRO_SERIES = {
@@ -34,9 +34,10 @@ export const MACRO_RULES = {
   bigDrop: -0.2,
 } as const;
 
-export const STAGES: { key: StageKey; label: string; blurb: string }[] = [
+export const STAGES: { key: StageView; label: string; blurb: string }[] = [
   { key: "recuperacion", label: "Recuperación", blurb: "Lo peor quedó atrás hace menos de dos años y la economía se está rearmando." },
   { key: "expansion", label: "Expansión", blurb: "El empleo está firme y no aparecen los avisos típicos de recesión." },
+  { key: "expansion-madura", label: "Expansión madura", blurb: "La economía sigue firme, pero con inflación alta y la Fed subiendo la tasa para frenarla. Puede durar años; las subas tardan en sentirse." },
   { key: "enfriamiento", label: "Enfriamiento", blurb: "Hay avisos: la curva de tasas estuvo invertida o el desempleo empezó a subir." },
   { key: "recesion", label: "Señal de recesión", blurb: "El desempleo ya subió lo que suele subir en una recesión. Puede ser falsa alarma, como en 2024." },
 ];

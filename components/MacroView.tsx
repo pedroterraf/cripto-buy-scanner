@@ -7,7 +7,7 @@ import { MacroHeader } from "@/components/MacroHeader";
 import { isUnderValue, meetsCore, valueGap } from "@/components/StockParts";
 import { useStocks } from "@/components/StocksShell";
 import { formatPct, formatPctLevel, formatPrice } from "@/lib/format";
-import { actionOf } from "@/lib/macro";
+import { actionOf, stageView } from "@/lib/macro";
 import { ACTIONS, MACRO_DISCLAIMER, STAGES, VALUATIONS, WAIT_LIMIT_NOTE, WAITING_NOTE } from "@/lib/macro-config";
 import { readContext } from "@/lib/market-context";
 
@@ -82,7 +82,8 @@ export function MacroView() {
   const ready = data && [liquidity, crash, fed].every((state) => state.data || state.error);
   const action = ready ? actionOf(data, context.level) : null;
   const current = ACTIONS.find((item) => item.key === action?.key);
-  const stage = STAGES.find((item) => item.key === data?.stage?.key);
+  const view = ready && data.stage ? stageView(data.stage, fed.data) : null;
+  const stage = STAGES.find((item) => item.key === view?.key);
   const valuation = data?.valuation ? VALUATIONS[data.valuation.key] : null;
   const percentile = data?.valuation ? data.valuation.percentile * 100 : null;
 
@@ -141,10 +142,14 @@ export function MacroView() {
                     </li>
                   ))}
                 </ol>
-                <p className="liq-blurb">{stage?.blurb ?? "No pude leer el desempleo o la curva de tasas."}</p>
+                <p className="liq-blurb">{stage?.blurb ?? (ready ? "No pude leer el desempleo o la curva de tasas." : "Cargando…")}</p>
                 <ul className="liq-rules">
-                  {data.stage?.signals.map((signal) => <SignalRule key={signal.label} rule={signal} bad={false} />)}
+                  {view?.signals.map((signal) => <SignalRule key={signal.label} rule={signal} bad={false} />)}
                 </ul>
+                <p className="liq-note">
+                  La inflación y la Fed distinguen la expansión madura. Esa diferencia explica el momento, pero no cambia la
+                  indicación de compra.
+                </p>
               </section>
 
               <section className="liq-cards-block">

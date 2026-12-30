@@ -1,6 +1,8 @@
 import type { CrashIndicator, RegimeRule } from "@/lib/types";
 
 export type StageKey = "recuperacion" | "expansion" | "enfriamiento" | "recesion";
+/** Lo que se muestra: la expansión se divide según la Fed y la inflación. */
+export type StageView = StageKey | "expansion-madura";
 export type ValuationKey = "barato" | "normal" | "caro" | "muy-caro";
 export type ActionKey = "acumular" | "normal" | "de-a-poco" | "esperar";
 

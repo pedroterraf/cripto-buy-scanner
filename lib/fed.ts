@@ -94,6 +94,7 @@ export function buildFedPayload(bundle: FedBundle, now = new Date()): FedPayload
       sahm: lastOf(bundle.sahm.points)?.value ?? null,
       nfci: lastOf(bundle.nfci.points)?.value ?? null,
       rate6m,
+      corePce: lastOf(pce)?.value ?? null,
     },
     failed: Object.values(bundle).filter((series) => series.error).map((series) => series.id),
   };
