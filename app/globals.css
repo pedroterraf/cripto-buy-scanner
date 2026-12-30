@@ -3316,6 +3316,18 @@ button {
   margin: 10px 0;
 }
 
+.mac-stocks a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--gold);
+}
+
+.mac-stocks th span {
+  display: block;
+  color: var(--mute);
+  font-size: 11px;
+}
+
 .mac-action {
   border-left-width: 3px;
   align-content: start;

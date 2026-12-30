@@ -11,6 +11,7 @@ import {
   DrawdownBar,
   Grade,
   isBargain,
+  isUnderValue,
   meetsCore,
   PriceZones,
   sizeText,
@@ -40,6 +41,7 @@ export function StocksScanner() {
   const [level, setLevel] = useState<0 | 5 | 6>(6);
   const [deepOnly, setDeepOnly] = useState(false);
   const [cheapOnly, setCheapOnly] = useState(false);
+  const [underOnly, setUnderOnly] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const rows = useMemo(
@@ -55,14 +57,15 @@ export function StocksScanner() {
           (row) =>
             corePassed(row) >= level &&
             (!deepOnly || row.drawdown <= DEEP_DRAWDOWN) &&
-            (!cheapOnly || isBargain(row)),
+            (!cheapOnly || isBargain(row)) &&
+            (!underOnly || isUnderValue(row)),
         )
         .sort((a, b) =>
           sort === "caida"
             ? a.drawdown - b.drawdown
             : corePassed(b) - corePassed(a) || share(b) - share(a) || a.drawdown - b.drawdown,
         ),
-    [rows, level, deepOnly, cheapOnly, sort],
+    [rows, level, deepOnly, cheapOnly, underOnly, sort],
   );
   const selected = rows.find((row) => row.ticker === selectedTicker) ?? null;
 
@@ -89,6 +92,7 @@ export function StocksScanner() {
     level === 6 ? "6 de 6" : level === 5 ? "5 o más" : "Todas",
     deepOnly ? "≥30% abajo" : "",
     cheapOnly ? "baratas" : "",
+    underOnly ? "bajo su valor" : "",
     sort === "caida" ? "más caída" : "más fundamentales",
   ].filter(Boolean).join(" · ");
 
@@ -174,6 +178,9 @@ export function StocksScanner() {
             </button>
             <button type="button" aria-pressed={cheapOnly} onClick={() => setCheapOnly((on) => !on)}>
               Barata (extra)
+            </button>
+            <button type="button" aria-pressed={underOnly} onClick={() => setUnderOnly((on) => !on)}>
+              Bajo su valor
             </button>
           </div>
           <div className="list">

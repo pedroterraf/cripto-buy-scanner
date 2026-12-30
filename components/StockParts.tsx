@@ -48,6 +48,13 @@ export function buyBelow(row: StockRow): number | null {
   return row.intrinsicValue == null ? null : row.intrinsicValue * (1 - LIMITS.marginOfSafety);
 }
 
+/** Precio contra el valor estimado: −0,2 = 20 % por debajo. null si no se pudo estimar. */
+export function valueGap(row: StockRow): number | null {
+  return row.intrinsicValue == null ? null : row.price / row.intrinsicValue - 1;
+}
+
+export const isUnderValue = (row: StockRow) => (valueGap(row) ?? 0) < 0;
+
 /** Primero los fundamentales: con menos de 5 no se resalta ninguna compra. */
 const goodGrade = (row: StockRow) => corePassed(row) >= CORE_KEYS.length - 1;
 

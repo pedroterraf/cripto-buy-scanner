@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { IndicatorCard, SignalRule } from "@/components/MacroParts";
 import { MacroHeader } from "@/components/MacroHeader";
+import { isUnderValue, meetsCore, valueGap } from "@/components/StockParts";
 import { useStocks } from "@/components/StocksShell";
 import { formatPct, formatPctLevel, formatPrice } from "@/lib/format";
 import { actionOf } from "@/lib/macro";
@@ -16,21 +17,54 @@ const share = (value: number) => formatPctLevel(value, 0);
 function StockValuation() {
   const { entries, scanning } = useStocks();
   const rows = Object.values(entries).flatMap(({ row }) => (row?.intrinsicValue != null ? [row] : []));
-  const cheap = rows.filter((row) => row.price < (row.intrinsicValue ?? 0)).length;
+  const under = rows.filter(isUnderValue);
+  const cheap = under.length;
+  const best = under.filter(meetsCore).sort((a, b) => (valueGap(a) ?? 0) - (valueGap(b) ?? 0));
   return (
     <section className="liq-agenda">
       <h2>¿Y cada acción?</h2>
       {scanning || !rows.length ? (
         <p className="liq-note">{scanning ? "Revisando la lista de acciones…" : "Sin valores estimados."}</p>
       ) : (
-        <p className="liq-blurb">
-          {cheap} de {rows.length} acciones de la lista cotizan por debajo de su valor estimado; {rows.length - cheap}, por
-          encima.
-        </p>
+        <>
+          <p className="liq-blurb">
+            {cheap} de {rows.length} acciones de la lista cotizan por debajo de su valor estimado. De esas, {best.length}{" "}
+            cumplen además los 6 fundamentales:
+          </p>
+          <table className="idx-stats mac-levels mac-stocks">
+            <thead>
+              <tr>
+                <th scope="col">Acción</th>
+                <th scope="col">Precio</th>
+                <th scope="col">Valor est.</th>
+                <th scope="col">Diferencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              {best.map((row) => (
+                <tr key={row.ticker}>
+                  <th scope="row">
+                    <Link href={"/acciones/" + row.ticker} prefetch={false}>
+                      {row.ticker}
+                    </Link>
+                    <span>{row.name}</span>
+                  </th>
+                  <td>{formatPrice(row.price, 2)}</td>
+                  <td>{formatPrice(row.intrinsicValue ?? 0, 2)}</td>
+                  <td>{formatPct((valueGap(row) ?? 0) * 100, 0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="liq-note">
+            Ojo con petróleo, oro y chips: si están en un buen momento del ciclo, el valor estimado sale inflado y la
+            diferencia parece mayor de lo que es.
+          </p>
+        </>
       )}
       <p className="liq-note">
-        Con la bolsa cara puede haber empresas baratas, y al revés. El valor estimado es aproximado: miralo en la ficha de
-        cada una, desde <Link href="/acciones">la lista</Link>.
+        Con la bolsa cara puede haber empresas baratas, y al revés. El valor estimado es aproximado. Para ver
+        todas, usá el filtro “Bajo su valor” en <Link href="/acciones">la lista</Link>.
       </p>
     </section>
   );
