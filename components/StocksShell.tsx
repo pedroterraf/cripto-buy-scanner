@@ -20,6 +20,7 @@ import { SectionSwitch } from "@/components/SectionSwitch";
 import { LIST_REFRESH_MS, LOAD_CONCURRENCY, WATCHLIST } from "@/lib/stocks-config";
 import type { FedPayload } from "@/lib/fed-types";
 import type { IndicesPayload } from "@/lib/indices-types";
+import type { MacroPayload } from "@/lib/macro-types";
 import type { StockRow } from "@/lib/stocks-types";
 import { useCrash, type CrashState } from "@/lib/use-crash";
 import { useLiquidity, type LiquidityState } from "@/lib/use-liquidity";
@@ -42,6 +43,7 @@ interface StocksState {
   crash: CrashState;
   fed: ServerDataState<FedPayload>;
   indices: ServerDataState<IndicesPayload>;
+  macro: ServerDataState<MacroPayload>;
 }
 
 const StocksContext = createContext<StocksState | null>(null);
@@ -61,13 +63,14 @@ const LIST_VIEWS = [
 
 const TABS = [
   { href: "/acciones", label: "Acciones" },
+  { href: "/acciones/macro", label: "Macro" },
   { href: "/acciones/indices", label: "Índices" },
   { href: "/acciones/fed", label: "Fed" },
   { href: "/acciones/liquidez", label: "Liquidez" },
   { href: "/acciones/crash", label: "Crash" },
 ];
 
-const MACRO_WITH_ALERT = ["/acciones/indices", "/acciones/fed", "/acciones/crash"];
+const MACRO_WITH_ALERT = ["/acciones/macro", "/acciones/indices", "/acciones/fed", "/acciones/crash"];
 
 export function StocksShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -77,6 +80,7 @@ export function StocksShell({ children }: { children: ReactNode }) {
   const crash = useCrash();
   const fed = useServerData<FedPayload>("/api/fed", "la Fed");
   const indices = useServerData<IndicesPayload>("/api/indices", "índices");
+  const macro = useServerData<MacroPayload>("/api/macro", "macro");
   const [entries, setEntries] = useState<Record<string, StockEntry>>({});
   const [scanning, setScanning] = useState(false);
   const scanningRef = useRef(false);
@@ -111,6 +115,7 @@ export function StocksShell({ children }: { children: ReactNode }) {
   const reloadCrash = crash.reload;
   const reloadFed = fed.reload;
   const reloadIndices = indices.reload;
+  const reloadMacro = macro.reload;
 
   useEffect(() => {
     void scan();
@@ -121,16 +126,17 @@ export function StocksShell({ children }: { children: ReactNode }) {
       void reloadCrash();
       void reloadFed();
       void reloadIndices();
+      void reloadMacro();
     }, LIST_REFRESH_MS);
     return () => window.clearInterval(timer);
-  }, [scan, reloadLiquidity, reloadCrash, reloadFed, reloadIndices]);
+  }, [scan, reloadLiquidity, reloadCrash, reloadFed, reloadIndices, reloadMacro]);
 
   // Las fichas (/acciones/NVDA), la tabla y los criterios cuelgan de Acciones.
   const active = TABS.find((tab) => tab.href === pathname) ?? TABS[0];
 
   const state = useMemo(
-    () => ({ entries, scanning, scan, load, liquidity, liquidityAlert, crash, fed, indices }),
-    [entries, scanning, scan, load, liquidity, liquidityAlert, crash, fed, indices],
+    () => ({ entries, scanning, scan, load, liquidity, liquidityAlert, crash, fed, indices, macro }),
+    [entries, scanning, scan, load, liquidity, liquidityAlert, crash, fed, indices, macro],
   );
 
   return (

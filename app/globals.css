@@ -3193,6 +3193,144 @@ button {
   color: var(--ink);
 }
 
+/* Macro */
+
+.mac-acumular,
+.mac-normal {
+  border-color: var(--rule);
+  border-left-color: var(--up);
+}
+
+.mac-de-a-poco {
+  border-left-color: var(--gold);
+}
+
+.mac-esperar {
+  border-left-color: var(--inv);
+}
+
+.mac-now h2 {
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+.mac-now.mac-acumular h2,
+.mac-now.mac-normal h2 {
+  color: var(--up);
+}
+
+.mac-now.mac-de-a-poco h2 {
+  color: var(--gold);
+}
+
+.mac-now.mac-esperar h2 {
+  color: var(--inv);
+}
+
+.mac-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+.mac-facts dt {
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.mac-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+}
+
+.mac-stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mac-stages li {
+  padding: 8px 4px 0;
+  border-top: 3px solid var(--rule);
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.mac-stages li[aria-current] {
+  border-top-color: var(--gold);
+  color: var(--gold);
+}
+
+.mac-verdict {
+  margin: 10px 0 0;
+  font-size: 17px;
+}
+
+.mac-verdict span {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+/* Los cortes son los de MACRO_RULES: 30, 70 y 90. */
+.mac-scale {
+  position: relative;
+  height: 8px;
+  margin: 14px 0 8px;
+  background: linear-gradient(
+    to right,
+    var(--up) 0 30%,
+    var(--wait) 30% 70%,
+    var(--gold) 70% 90%,
+    var(--inv) 90%
+  );
+}
+
+.mac-scale i {
+  position: absolute;
+  top: -5px;
+  width: 4px;
+  height: 18px;
+  margin-left: -2px;
+  background: var(--ink);
+  outline: 2px solid var(--panel);
+}
+
+.mac-scale-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.mac-cards,
+.mac-actions {
+  margin-top: 14px;
+}
+
+.mac-levels {
+  margin: 10px 0;
+}
+
+.mac-action {
+  border-left-width: 3px;
+  align-content: start;
+}
+
+.mac-action[aria-current] {
+  background: var(--gold-dim);
+}
+
+.mac-action h3 span {
+  margin-left: 8px;
+  color: var(--gold);
+  font-size: 11px;
+}
+
 @media (max-width: 480px) {
   .tabbar {
     gap: 0;
@@ -3200,6 +3338,12 @@ button {
   }
 
   .tabbar a {
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
+    font-size: 10.5px;
+  }
+
+  .mac-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 6px;
   }
 }

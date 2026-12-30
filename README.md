@@ -4,7 +4,7 @@ App Next.js. Spot Binance USDT contra zonas del semanal 2026–2029. El gráfico
 
 Cuatro pestañas: **Zonas** (escáner), **Proyectos** (fundamentos), **Liquidez** (dólar y balance de la Fed) y **Crash** (cuándo podría explotar la bolsa).
 
-La sección **Acciones** (`/acciones`) va aparte: tiene su layout, sus datos y sus pestañas (**Acciones**, **Índices**, **Fed**, **Liquidez** y **Crash**).
+La sección **Acciones** (`/acciones`) va aparte: tiene su layout, sus datos y sus pestañas (**Acciones**, **Macro**, **Índices**, **Fed**, **Liquidez** y **Crash**).
 
 No es asesoramiento financiero.
 
@@ -18,7 +18,7 @@ npm run dev
 
 ## FRED_API_KEY
 
-Las pestañas Liquidez, Crash y Fed leen series desde FRED. La key es gratuita:
+Las pestañas Liquidez, Crash, Fed y Macro leen series desde FRED. La key es gratuita:
 
 1. Crear cuenta en https://fredaccount.stlouisfed.org/
 2. Entrar a https://fredaccount.stlouisfed.org/apikeys
@@ -105,6 +105,15 @@ La nota de cada empresa sale de los 6 fundamentales de los videos; aparte muestr
 - La regla es fija a propósito: el 29/12/2026 se probó una nota calculada con la historia de cada índice, usando solo lo que se sabía en cada momento, y no separó los buenos momentos de los malos. Tampoco sirvió elegir el índice más caído.
 
 `/acciones/fed` (`/api/fed`, `lib/fed.ts`, `lib/fed-config.ts`) usa FRED: `DFEDTARU`, `DFEDTARL`, `DGS2`, `DGS10`, `T10Y3M`, `PCEPILFE`, `CPIAUCSL`, `UNRATE`, `SAHMREALTIME`, `NFCI`, `NCBEILQ027S` y `GDP`. Liquidez y Crash son las mismas pantallas de cripto; Liquidez se compara con el S&P 500 y no muestra stablecoins.
+
+## Macro (dentro de Acciones)
+
+`/acciones/macro` (`/api/macro`, `lib/macro.ts`, textos y umbrales en `lib/macro-config.ts`) dice en qué etapa está la economía, si la bolsa está cara y qué hacer: **acumular fuerte**, **comprar normal**, **de a poco** o **esperar una corrección**.
+
+- Etapa: regla de Sahm (`SAHMREALTIME`) y curva 10 años − 3 meses (`GS10`, `TB3MS`).
+- Precio: percentil histórico promedio de `NCBEILQ027S / GDP` y `NCBEILQ027S / NFCPATAX`, llevados al precio de hoy con el S&P 500.
+- Las estadísticas de cada indicación están fijas en `ACTIONS`: se midieron el 30/12/2026 con el S&P 500 desde 1970, usando los balances con 6 meses de demora. Si cambia un umbral hay que volver a medirlas.
+- El freno por contexto adverso no entró en esa medición.
 
 ## Avisos
 

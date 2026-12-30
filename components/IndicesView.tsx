@@ -173,7 +173,7 @@ export function IndicesView() {
                     ))}
                   </ul>
                   <p className="idx-link">
-                    El detalle está en <Link href="/acciones/fed">Fed</Link>,{" "}
+                    Si la bolsa está cara y en qué etapa estamos: <Link href="/acciones/macro">Macro</Link>. El detalle está en <Link href="/acciones/fed">Fed</Link>,{" "}
                     <Link href="/acciones/liquidez">Liquidez</Link> y <Link href="/acciones/crash">Crash</Link>.
                   </p>
                 </>
